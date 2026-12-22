@@ -422,23 +422,33 @@ document.getElementById("aurea-sync-btn").addEventListener("click", async () => 
 (() => {
   const applyBrandLogo = () => {
     const src = document.querySelector('link[rel="icon"]')?.href;
-    if (!src) return;
-    const headers = document.querySelectorAll("aside div, nav div, header div");
-    for (const box of headers) {
-      const txt = (box.textContent || "").trim();
-      if (txt.includes("AUREA") && txt.includes("Digital Office") && !box.querySelector(".aurea-custom-logo")) {
-        const oldIcon = box.querySelector("svg, img");
-        if (oldIcon && oldIcon.parentElement) {
+    if (!src || document.querySelector(".aurea-custom-logo")) return;
+
+    // 1. Buscar el texto exacto "Digital Office" en el encabezado lateral
+    const allEls = document.querySelectorAll("div, span, p");
+    const subtitle = Array.from(allEls).find(el =>
+      el.children.length === 0 && (el.textContent || "").trim() === "Digital Office"
+    );
+
+    if (subtitle) {
+      // Subir hasta 4 niveles para encontrar el bloque que contiene el icono de la corona
+      let container = subtitle.parentElement;
+      for (let i = 0; i < 4 && container; i++) {
+        const oldIcon = container.querySelector("svg, img");
+        if (oldIcon) {
           const img = document.createElement("img");
           img.src = src;
           img.alt = "AUREA";
           img.className = "aurea-custom-logo";
-          img.style.cssText = "width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0;display:block;";
+          img.style.cssText = "width:36px;height:36px;border-radius:8px;object-fit:cover;flex-shrink:0;display:block;";
           oldIcon.replaceWith(img);
+          return;
         }
+        container = container.parentElement;
       }
     }
   };
+
   setTimeout(applyBrandLogo, 200);
   setTimeout(applyBrandLogo, 800);
   const obs = new MutationObserver(() => applyBrandLogo());
