@@ -342,5 +342,38 @@ document.getElementById("aurea-sync-btn").addEventListener("click", async () => 
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script id="aurea-ec-dot-fix">
+(() => {
+  const addDot = () => {
+    const candidates = document.querySelectorAll("button, a, li, span, div");
+    for (const el of candidates) {
+      if (el.dataset.aureaEcChecked) continue;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (txt === "e-commerce & ia" || (txt.includes("e-commerce") && txt.includes("ia") && txt.length <= 25)) {
+        const target = el.closest("button, a, li") || el.parentElement || el;
+        if (target.dataset.aureaEcDone === "1" || target.querySelector(".aurea-ec-dot")) {
+          el.dataset.aureaEcChecked = "1";
+          continue;
+        }
+        target.dataset.aureaEcDone = "1";
+        target.style.display = "flex";
+        target.style.alignItems = "center";
+        target.style.justifyContent = "space-between";
+
+        const dot = document.createElement("span");
+        dot.className = "aurea-ec-dot";
+        dot.style.cssText = "width:8px;height:8px;min-width:8px;border-radius:999px;background:#06b6d4;margin-left:auto;display:inline-block;flex-shrink:0;";
+        target.appendChild(dot);
+      }
+      el.dataset.aureaEcChecked = "1";
+    }
+  };
+
+  setTimeout(addDot, 200);
+  setTimeout(addDot, 800);
+  const obs = new MutationObserver(() => addDot());
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
