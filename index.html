@@ -96,7 +96,106 @@
   [code-path="src/components/EmpresaView.tsx:72:9"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem}
 }
 </style>
-  </head>
+  <style id="aurea-scroll-mobile-fix">
+  /* 1. Desbloquear scroll global y en todos los modulos (incluye Generacion) */
+  html, body, #root {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Evitar que contenedores flex/grid bloqueen el scroll vertical */
+  main,
+  [role="main"],
+  .h-screen,
+  .min-h-screen,
+  #root > div,
+  #root > div > div {
+    min-height: 0 !important;
+  }
+
+  /* Paneles internos de modulos con scroll vertical fluido */
+  main,
+  [role="main"] {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-bottom: 84px !important; /* espacio para no chocar con el boton Sync */
+  }
+
+  /* 2. Adaptacion tipo App para movil (iPhone / pantallas <= 768px) */
+  @media (max-width: 768px) {
+    html, body {
+      font-size: 14px !important;
+    }
+
+    /* Permitir que las barras de pestanas y filtros hagan scroll horizontal */
+    nav,
+    [role="tablist"] {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar,
+    [role="tablist"]::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Convertir grids de multiples columnas en 1 columna comoda */
+    .grid-cols-2,
+    .grid-cols-3,
+    .grid-cols-4,
+    .md\:grid-cols-2,
+    .md\:grid-cols-3,
+    .lg\:grid-cols-3,
+    .lg\:grid-cols-4 {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+
+    /* Ajustar paddings excesivos en tarjetas y contenedores */
+    .p-6, .p-8 {
+      padding: 16px !important;
+    }
+    .px-6, .px-8 {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+
+    /* Tablas responsivas con scroll horizontal interno */
+    table {
+      display: block !important;
+      width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Botones e inputs con tamano comodo para tocar en iPhone (evita zoom automatico en iOS) */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    button {
+      min-height: 36px;
+    }
+
+    /* Evitar desbordamientos de texto o bloques de codigo/IA */
+    pre, code, p, div {
+      overflow-wrap: break-word;
+    }
+
+    /* Posicion compacta del boton Sync en movil */
+    #aurea-sync-btn {
+      bottom: 12px !important;
+      left: 12px !important;
+      padding: 6px 10px !important;
+      font-size: 11px !important;
+    }
+  }
+</style>
+</head>
   <body>
     <div id="root"></div>
     <script type="module">
