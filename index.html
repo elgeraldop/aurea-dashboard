@@ -375,5 +375,56 @@ document.getElementById("aurea-sync-btn").addEventListener("click", async () => 
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script id="aurea-holding-progress-fix">
+(() => {
+  const syncHoldingProgress = () => {
+    try {
+      // 1. Leer el estado real guardado (misma fuente que sincroniza con Supabase)
+      const raw = Object.keys(localStorage)
+        .map(k => ({ k, v: localStorage.getItem(k) }))
+        .find(x => x.v && (x.v.includes("tasksCompleted") || x.v.includes("completed") || x.v.includes("done")));
+
+      let doneCount = 0;
+      let totalCount = 0;
+
+      // Contar desde checkboxes visibles si existen
+      const checks = document.querySelectorAll("input[type='checkbox']");
+      if (checks.length > 0) {
+        totalCount = checks.length;
+        doneCount = document.querySelectorAll("input[type='checkbox']:checked").length;
+      } else if (raw) {
+        const obj = JSON.parse(raw.v);
+        if (Array.isArray(obj.tasksCompleted)) {
+          doneCount = obj.tasksCompleted.length;
+        }
+        if (Array.isArray(obj.tasks) && obj.tasks.length > 0) {
+          totalCount = obj.tasks.length;
+        }
+      }
+
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      // 2. Buscar el bloque de "Progreso del holding" y sincronizar texto + barra
+      const nodes = document.querySelectorAll("div, section, span, p");
+      nodes.forEach(el => {
+        const txt = (el.textContent || "").trim().toLowerCase();
+        if (txt.includes("progreso del holding") && el.children.length > 0 && txt.length < 120) {
+          const pctEl = Array.from(el.querySelectorAll("span, div, strong, p"))
+            .find(ch => ch.children.length === 0 && /^\d+%$/.test((ch.textContent || "").trim()));
+          if (pctEl) pctEl.textContent = pct + "%";
+
+          const bar = el.querySelector("[style*='width']");
+          if (bar) bar.style.width = pct + "%";
+        }
+      });
+    } catch (e) {}
+  };
+
+  setTimeout(syncHoldingProgress, 300);
+  setTimeout(syncHoldingProgress, 1000);
+  const obs = new MutationObserver(() => syncHoldingProgress());
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
