@@ -1281,13 +1281,23 @@ a {
   }
 }
 
-/* Guarantee notch / status-bar clearance in iOS standalone PWA mode */
+/* Guarantee notch / Dynamic Island / status-bar clearance in iOS standalone PWA mode */
 @media (max-width: 900px) and (display-mode: standalone) {
   .topbar {
-    padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 52px);
+    padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 58px);
+    padding-bottom: 12px;
   }
 
   .sidebar-header {
-    padding-top: max(calc(env(safe-area-inset-top, 0px) + 16px), 54px);
+    padding-top: max(calc(env(safe-area-inset-top, 0px) + 16px), 60px);
   }
+}
+
+.is-standalone .topbar {
+  padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 58px);
+  padding-bottom: 12px;
+}
+
+.is-standalone .sidebar-header {
+  padding-top: max(calc(env(safe-area-inset-top, 0px) + 16px), 60px);
 }

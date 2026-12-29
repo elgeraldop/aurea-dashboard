@@ -301,6 +301,26 @@ export function Configuracion({
               <Download size={14} />
               Descargar respaldo JSON
             </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={async () => {
+                try {
+                  if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                  }
+                } catch {
+                  // Ignore cache clear errors
+                }
+                const url = new URL(window.location.href);
+                url.searchParams.set('v', String(Date.now()));
+                window.location.replace(url.toString());
+              }}
+            >
+              <RefreshCw size={14} />
+              Forzar actualización (v3.2)
+            </button>
           </div>
         </section>
 
