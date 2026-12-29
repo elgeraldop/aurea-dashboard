@@ -87,10 +87,11 @@ export function useVoiceAssistant(options: {
   const [speechRate, setSpeechRate] = useState<number>(1.05);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const finalBufferRef = useRef('');
-  const isManualStopRef = useRef(false);
+  const latestTranscriptRef = useRef('');
+  const submittedRef = useRef(false);
   const startedRef = useRef(false);
   const startWatchdogRef = useRef<number | null>(null);
+  const silenceTimerRef = useRef<number | null>(null);
   const speakWatchdogRef = useRef<number | null>(null);
   const speakTokenRef = useRef(0);
   const onFinalRef = useRef(onFinalTranscript);
@@ -108,10 +109,14 @@ export function useVoiceAssistant(options: {
   const isSttSupported = Boolean(SpeechCtor);
   const isTtsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-  const clearWatchdogs = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (startWatchdogRef.current !== null) {
       window.clearTimeout(startWatchdogRef.current);
       startWatchdogRef.current = null;
+    }
+    if (silenceTimerRef.current !== null) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
     }
     if (speakWatchdogRef.current !== null) {
       window.clearTimeout(speakWatchdogRef.current);
@@ -168,6 +173,28 @@ export function useVoiceAssistant(options: {
     };
   }, [keepAwake]);
 
+  const submitCapturedTranscript = useCallback(() => {
+    if (submittedRef.current) return;
+    const captured = latestTranscriptRef.current.trim();
+    if (!captured) {
+      setPhase((prev) => (prev === 'listening' ? 'idle' : prev));
+      return;
+    }
+    submittedRef.current = true;
+    if (silenceTimerRef.current !== null) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      // Ignore
+    }
+    setInterimText('');
+    setPhase('thinking');
+    onFinalRef.current(captured);
+  }, []);
+
   const stopSpeaking = useCallback(() => {
     speakTokenRef.current += 1;
     if (speakWatchdogRef.current !== null) {
@@ -184,24 +211,35 @@ export function useVoiceAssistant(options: {
     setPhase((prev) => (prev === 'speaking' ? 'idle' : prev));
   }, [isTtsSupported]);
 
+  // Tapping the red Stop button submits whatever was heard so far (or returns to idle if nothing heard)
   const stopListening = useCallback(() => {
-    isManualStopRef.current = true;
     if (startWatchdogRef.current !== null) {
       window.clearTimeout(startWatchdogRef.current);
       startWatchdogRef.current = null;
     }
+    if (silenceTimerRef.current !== null) {
+      window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    if (latestTranscriptRef.current.trim()) {
+      submitCapturedTranscript();
+      return;
+    }
+    submittedRef.current = true;
     try {
-      recognitionRef.current?.stop();
+      recognitionRef.current?.abort();
     } catch {
       // Ignore
     }
-    setPhase((prev) => (prev === 'listening' ? 'idle' : prev));
-  }, []);
+    setInterimText('');
+    setPhase('idle');
+  }, [submitCapturedTranscript]);
 
   const stopAll = useCallback(() => {
-    isManualStopRef.current = true;
+    submittedRef.current = true;
+    latestTranscriptRef.current = '';
     speakTokenRef.current += 1;
-    clearWatchdogs();
+    clearTimers();
     try {
       recognitionRef.current?.abort();
     } catch {
@@ -216,7 +254,7 @@ export function useVoiceAssistant(options: {
     }
     setInterimText('');
     setPhase('idle');
-  }, [clearWatchdogs, isTtsSupported]);
+  }, [clearTimers, isTtsSupported]);
 
   const speak = useCallback(
     (text: string, onDone?: () => void) => {
@@ -241,7 +279,6 @@ export function useVoiceAssistant(options: {
 
       setPhase('speaking');
 
-      // Small delay after cancel()/rec.onend avoids iOS Safari silent-drop race condition
       window.setTimeout(() => {
         if (speakTokenRef.current !== myToken) return;
 
@@ -275,7 +312,6 @@ export function useVoiceAssistant(options: {
           utterance.rate = speechRate;
           utterance.pitch = 1;
 
-          // Safety watchdog in case iOS Safari skips onend event
           const maxMs = Math.max(4500, Math.min(22000, chunkText.length * 110));
           if (speakWatchdogRef.current !== null) {
             window.clearTimeout(speakWatchdogRef.current);
@@ -315,9 +351,8 @@ export function useVoiceAssistant(options: {
 
   const startListening = useCallback(() => {
     setErrorMsg(null);
-    clearWatchdogs();
+    clearTimers();
 
-    // Stop any playing speech FIRST (never call speechSynthesis.speak() before rec.start() on iOS!)
     speakTokenRef.current += 1;
     if (isTtsSupported) {
       try {
@@ -347,13 +382,12 @@ export function useVoiceAssistant(options: {
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
-    finalBufferRef.current = '';
-    isManualStopRef.current = false;
+    latestTranscriptRef.current = '';
+    submittedRef.current = false;
     startedRef.current = false;
     setInterimText('');
     setPhase('listening');
 
-    // Watchdog: if iOS standalone PWA silently blocks SpeechRecognition without firing onstart
     startWatchdogRef.current = window.setTimeout(() => {
       if (!startedRef.current) {
         try {
@@ -363,10 +397,10 @@ export function useVoiceAssistant(options: {
         }
         setPhase('idle');
         setErrorMsg(
-          'iOS bloqueó el micrófono directo en modo acceso directo. Usa los botones rápidos, abre AUREA en Safari, o usa el dictado del teclado abajo.'
+          'No se pudo iniciar el micrófono en este modo. Abre en Safari o usa los botones rápidos / dictado abajo.'
         );
       }
-    }, 2600);
+    }, 3000);
 
     rec.onstart = () => {
       startedRef.current = true;
@@ -379,27 +413,46 @@ export function useVoiceAssistant(options: {
 
     rec.onresult = (event: SpeechRecognitionEventLike) => {
       startedRef.current = true;
-      let interim = '';
-      let finalChunk = '';
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      if (startWatchdogRef.current !== null) {
+        window.clearTimeout(startWatchdogRef.current);
+        startWatchdogRef.current = null;
+      }
+
+      // Rebuild full transcript from ALL results (works reliably on both iOS Safari and Chrome)
+      const parts: string[] = [];
+      let allFinal = true;
+      for (let i = 0; i < event.results.length; i += 1) {
         const res = event.results[i];
-        const txt = res[0]?.transcript ?? '';
-        if (res.isFinal) {
-          finalChunk += txt;
-        } else {
-          interim += txt;
-        }
+        const txt = (res[0]?.transcript ?? '').trim();
+        if (txt) parts.push(txt);
+        if (!res.isFinal) allFinal = false;
       }
-      if (finalChunk) {
-        finalBufferRef.current = `${finalBufferRef.current} ${finalChunk}`.trim();
+
+      const full = parts.join(' ').trim();
+      if (!full) return;
+
+      latestTranscriptRef.current = full;
+      setInterimText(full);
+
+      // Reset silence auto-submit timer: 1.4s after user stops talking, execute automatically like Siri!
+      if (silenceTimerRef.current !== null) {
+        window.clearTimeout(silenceTimerRef.current);
       }
-      setInterimText(`${finalBufferRef.current} ${interim}`.trim());
+      const delayMs = allFinal ? 500 : 1450;
+      silenceTimerRef.current = window.setTimeout(() => {
+        submitCapturedTranscript();
+      }, delayMs);
     };
 
     rec.onerror = (ev: SpeechRecognitionErrorLike) => {
       if (startWatchdogRef.current !== null) {
         window.clearTimeout(startWatchdogRef.current);
         startWatchdogRef.current = null;
+      }
+      // If we already heard something before an error/abort, still execute it!
+      if (latestTranscriptRef.current.trim() && !submittedRef.current) {
+        submitCapturedTranscript();
+        return;
       }
       if (ev.error === 'aborted') {
         setPhase('idle');
@@ -412,12 +465,12 @@ export function useVoiceAssistant(options: {
       }
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         setErrorMsg(
-          'Permiso de micrófono bloqueado en iOS. Ábrelo en Safari o usa los botones rápidos / dictado de teclado abajo.'
+          'Permiso de micrófono bloqueado. Actívalo en Safari o usa los botones rápidos / dictado abajo.'
         );
         setPhase('idle');
         return;
       }
-      setErrorMsg(`Micrófono no disponible (${ev.error}). Puedes usar los botones rápidos o dictado abajo.`);
+      setErrorMsg(`Micrófono no disponible (${ev.error}). Usa los botones rápidos o dictado abajo.`);
       setPhase('idle');
     };
 
@@ -426,12 +479,8 @@ export function useVoiceAssistant(options: {
         window.clearTimeout(startWatchdogRef.current);
         startWatchdogRef.current = null;
       }
-      const captured = finalBufferRef.current.trim();
-      if (captured) {
-        setPhase('thinking');
-        onFinalRef.current(captured);
-      } else {
-        setPhase((prev) => (prev === 'listening' ? 'idle' : prev));
+      if (!submittedRef.current) {
+        submitCapturedTranscript();
       }
     };
 
@@ -446,11 +495,11 @@ export function useVoiceAssistant(options: {
       setErrorMsg('No se pudo activar el micrófono. Prueba en Safari o usa los botones de abajo.');
       setPhase('idle');
     }
-  }, [SpeechCtor, clearWatchdogs, isTtsSupported]);
+  }, [SpeechCtor, clearTimers, isTtsSupported, submitCapturedTranscript]);
 
   useEffect(() => {
     return () => {
-      clearWatchdogs();
+      clearTimers();
       try {
         recognitionRef.current?.abort();
       } catch {
@@ -464,7 +513,7 @@ export function useVoiceAssistant(options: {
         }
       }
     };
-  }, [clearWatchdogs, isTtsSupported]);
+  }, [clearTimers, isTtsSupported]);
 
   return {
     phase,

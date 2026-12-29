@@ -121,6 +121,11 @@ export function VoiceAssistantModal({
         setLastReply(localResult.spokenReply);
 
         voice.speak(localResult.spokenReply, () => {
+          if (localResult.navigatedTo) {
+            // Reveal the newly opened module immediately after confirming aloud
+            onClose();
+            return;
+          }
           if (handsFreeRef.current && open) {
             window.setTimeout(() => {
               if (handsFreeRef.current) voice.startListening();

@@ -26,22 +26,54 @@ function normalize(text: string): string {
 }
 
 const EMPRESA_ALIASES: Array<{ id: EmpresaId; nombre: string; aliases: string[] }> = [
-  { id: 'ag', nombre: 'Atlántico Growth', aliases: ['atlantico growth', 'atlantico', 'agencia', 'ag'] },
-  { id: 'mady', nombre: 'MADY', aliases: ['mady', 'madi', 'madie', 'vivienda'] },
-  { id: 'glace', nombre: 'GLACE', aliases: ['glace', 'glase', 'agua', 'boutique'] },
-  { id: 'latam', nombre: 'LATAM SOUL', aliases: ['latam soul', 'latam', 'soul'] },
-  { id: 'conclart', nombre: 'CONCLART', aliases: ['conclart', 'conclar', 'club cultural'] },
-  { id: 'wopress', nombre: 'WO! Press', aliases: ['wo press', 'wopress', 'wo', 'newsletter'] },
+  {
+    id: 'ag',
+    nombre: 'Atlántico Growth',
+    aliases: ['atlantico growth', 'atlantico', 'agencia', 'ag', 'a ge', 'a g'],
+  },
+  {
+    id: 'mady',
+    nombre: 'MADY',
+    aliases: ['mady', 'madi', 'madie', 'maddie', 'maddi', 'maddy', 'vivienda', 'habitaciones'],
+  },
+  {
+    id: 'glace',
+    nombre: 'GLACE',
+    aliases: ['glace', 'glase', 'glasse', 'glass', 'agua', 'boutique'],
+  },
+  {
+    id: 'latam',
+    nombre: 'LATAM SOUL',
+    aliases: ['latam soul', 'latam', 'latan', 'la tam', 'soul'],
+  },
+  {
+    id: 'conclart',
+    nombre: 'CONCLART',
+    aliases: ['conclart', 'conclar', 'con clart', 'conclave', 'club cultural'],
+  },
+  {
+    id: 'wopress',
+    nombre: 'WO! Press',
+    aliases: ['wo press', 'wopress', 'wow press', 'wordpress', 'word press', 'wo', 'newsletter'],
+  },
   {
     id: 'ecom',
     nombre: 'E-Commerce & IA',
-    aliases: ['e-commerce', 'ecommerce', 'e commerce', 'comercio', 'dropshipping', 'kit ia'],
+    aliases: [
+      'e-commerce',
+      'ecommerce',
+      'e commerce',
+      'ecom',
+      'comercio',
+      'dropshipping',
+      'kit ia',
+    ],
   },
 ];
 
 const VIEW_ALIASES: Array<{ view: ViewId; label: string; aliases: string[] }> = [
   { view: 'dashboard', label: 'Dashboard', aliases: ['dashboard', 'inicio', 'panel', 'principal'] },
-  { view: 'kanban', label: 'Kanban', aliases: ['kanban', 'tablero', 'columnas'] },
+  { view: 'kanban', label: 'Kanban', aliases: ['kanban', 'camban', 'tablero', 'columnas'] },
   { view: 'calendario', label: 'Calendario 2027', aliases: ['calendario', 'agenda', 'fechas', 'madrid'] },
   { view: 'agente', label: 'Agente AUREA IA', aliases: ['agente', 'chat', 'asistente'] },
   { view: 'generador', label: 'Generador', aliases: ['generador', 'estudio', 'plantillas', 'contenido'] },
