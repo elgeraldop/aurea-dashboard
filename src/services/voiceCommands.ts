@@ -257,8 +257,48 @@ export function executeLocalVoiceCommand(
     };
   }
 
-  // 6. URGENT / TODAY'S TASKS
-  if (/(que tengo hoy|tareas urgentes|prioridades|pendientes urgentes|que me toca)/i.test(norm)) {
+  // 6. PER-COMPANY OR HOLDING PENDING TASKS ("Revisa qué tengo por hacer en Atlántico Growth", "Qué tengo hoy", "Cómo va MADY")
+  if (
+    /(que tengo|por hacer|pendiente|tareas|prioridades|que me toca|revisa|revisar|como va|estado de|que falta)/i.test(
+      norm
+    )
+  ) {
+    const mentionedEmp = detectEmpresa(norm);
+
+    if (mentionedEmp) {
+      const emp = EMPRESAS.find((e) => e.id === mentionedEmp.id)!;
+      const empTasks = [
+        ...state.customTasks
+          .filter((t) => t.empresaId === emp.id)
+          .map((t) => ({ id: t.id, text: t.text, urgent: t.urgent })),
+        ...emp.fases.flatMap((f) =>
+          f.tasks.map((t) => ({ id: t.id, text: t.text, urgent: Boolean(t.urgent || t.hoy) }))
+        ),
+      ];
+      const done = empTasks.filter((t) => state.tasksCompleted.includes(t.id)).length;
+      const pending = empTasks.filter((t) => !state.tasksCompleted.includes(t.id));
+      const pct = empTasks.length > 0 ? Math.round((done / empTasks.length) * 100) : 0;
+
+      if (pending.length === 0) {
+        return {
+          handled: true,
+          actionBadge: `${emp.nombre} · 100%`,
+          spokenReply: `En ${emp.nombre} completaste las ${empTasks.length} tareas. ¡Excelente trabajo!`,
+        };
+      }
+
+      const top3 = pending
+        .slice(0, 3)
+        .map((t, i) => `${i + 1}: ${t.text}`)
+        .join('. ');
+
+      return {
+        handled: true,
+        actionBadge: `${emp.nombre} · ${done}/${empTasks.length} (${pct}%)`,
+        spokenReply: `En ${emp.nombre} llevas ${done} de ${empTasks.length} tareas completadas, un ${pct} por ciento. Te quedan ${pending.length} pendientes. Las 3 próximas son: ${top3}.`,
+      };
+    }
+
     const urgent = [
       ...state.customTasks
         .filter((t) => (t.urgent || t.hoy) && !state.tasksCompleted.includes(t.id))
