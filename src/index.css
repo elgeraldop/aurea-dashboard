@@ -333,10 +333,10 @@ a {
 }
 
 .topbar {
-  height: var(--topbar-height);
-  padding: 0 24px;
+  min-height: calc(var(--topbar-height) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 24px 0;
   border-bottom: 1px solid var(--border-subtle);
-  background: rgba(10, 13, 20, 0.86);
+  background: rgba(10, 13, 20, 0.9);
   backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
@@ -350,12 +350,46 @@ a {
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
 .mobile-menu-btn {
   display: none;
+}
+
+.mobile-brand-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.mobile-brand-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--gold-border);
+  display: block;
+}
+
+.dashboard-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dashboard-brand-emblem {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--gold-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
 }
 
 .topbar-search-trigger {
@@ -1121,15 +1155,48 @@ a {
 
   .mobile-menu-btn {
     display: inline-flex;
+    width: 38px;
+    height: 38px;
+  }
+
+  .mobile-brand-btn {
+    display: inline-flex;
+  }
+
+  .sidebar-header {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
   }
 
   .topbar {
-    padding: 0 14px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 10px;
+    min-height: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + 10px);
+    gap: 8px;
   }
 
   .topbar-search-trigger {
-    min-width: auto;
-    padding: 6px 10px;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    justify-content: center;
+  }
+
+  .sync-pill {
+    min-height: 38px;
+    padding: 0 11px;
+  }
+
+  .madrid-clock {
+    min-height: 38px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .madrid-clock-label {
+    font-size: 9.5px;
+  }
+
+  .madrid-clock-time {
+    font-size: 11.5px;
   }
 
   .topbar-search-text,
@@ -1138,8 +1205,14 @@ a {
     display: none;
   }
 
+  .dashboard-brand-emblem {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+  }
+
   .viewport {
-    padding: 18px 14px calc(var(--mobile-nav-height) + 28px);
+    padding: 18px 14px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
   }
 
   .page-title {
@@ -1160,14 +1233,14 @@ a {
   }
 
   .chat-shell {
-    height: calc(100dvh - var(--topbar-height) - var(--mobile-nav-height) - 48px);
+    height: calc(100dvh - var(--topbar-height) - var(--mobile-nav-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 56px);
     min-height: 440px;
   }
 
   .toast-bar {
     left: 14px;
     right: 14px;
-    bottom: calc(var(--mobile-nav-height) + 12px);
+    bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
     justify-content: space-between;
   }
 
@@ -1178,7 +1251,7 @@ a {
     left: 0;
     right: 0;
     bottom: 0;
-    height: var(--mobile-nav-height);
+    height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px));
     background: rgba(17, 22, 34, 0.96);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border-subtle);
@@ -1205,5 +1278,16 @@ a {
   textarea,
   select {
     font-size: 16px;
+  }
+}
+
+/* Guarantee notch / status-bar clearance in iOS standalone PWA mode */
+@media (max-width: 900px) and (display-mode: standalone) {
+  .topbar {
+    padding-top: max(calc(env(safe-area-inset-top, 0px) + 14px), 52px);
+  }
+
+  .sidebar-header {
+    padding-top: max(calc(env(safe-area-inset-top, 0px) + 16px), 54px);
   }
 }

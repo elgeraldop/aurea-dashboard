@@ -122,9 +122,18 @@ export function Dashboard({
   return (
     <div>
       <header className="page-header">
-        <div>
-          <h1 className="page-title">Dashboard AUREA</h1>
-          <p className="page-subtitle">{dateCtx.dashboardSubtitle}</p>
+        <div className="dashboard-brand-lockup">
+          <img
+            src="aurea-logo.png"
+            alt="AUREA Digital Office"
+            className="dashboard-brand-emblem"
+            width={48}
+            height={48}
+          />
+          <div>
+            <h1 className="page-title">Dashboard AUREA</h1>
+            <p className="page-subtitle">{dateCtx.dashboardSubtitle}</p>
+          </div>
         </div>
         <div className="phase-badge" id="dashboard-phase-badge">
           <CalendarClock size={15} />

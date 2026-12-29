@@ -141,6 +141,21 @@ export function App() {
 
             <button
               type="button"
+              className="mobile-brand-btn"
+              onClick={() => handleNavigate('dashboard')}
+              aria-label="Ir al Dashboard AUREA"
+            >
+              <img
+                src="aurea-logo.png"
+                alt="AUREA"
+                className="mobile-brand-logo"
+                width={30}
+                height={30}
+              />
+            </button>
+
+            <button
+              type="button"
               id="quick-search-btn"
               className="topbar-search-trigger"
               onClick={() => setSearchOpen(true)}
