@@ -186,12 +186,12 @@ export function AgenteChat({ state, onAddMessage, onClearChat, onNavigate }: Age
           e.preventDefault();
           handleSend();
         }}
-        style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}
+        style={{ display: 'flex', gap: 8, alignItems: 'flex-end', width: '100%', maxWidth: '100%' }}
       >
         <textarea
           className="textarea"
-          style={{ minHeight: 48, maxHeight: 140, flex: 1 }}
-          placeholder="Pregúntale al Agente AUREA (Enter para enviar, Shift+Enter nueva línea)..."
+          style={{ minHeight: 48, maxHeight: 140, flex: 1, minWidth: 0 }}
+          placeholder="Pregúntale al Agente AUREA..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -205,7 +205,7 @@ export function AgenteChat({ state, onAddMessage, onClearChat, onNavigate }: Age
         <button
           type="submit"
           className="btn btn-primary"
-          style={{ height: 48, padding: '0 18px' }}
+          style={{ height: 48, padding: '0 14px', flexShrink: 0 }}
           disabled={isLoading || !input.trim()}
         >
           <Send size={15} />

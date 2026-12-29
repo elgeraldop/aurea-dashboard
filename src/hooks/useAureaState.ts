@@ -6,22 +6,22 @@ const STORAGE_KEY = 'aurea-app-state';
 
 export const AVAILABLE_GEMINI_MODELS = [
   {
-    id: 'gemini-2.5-flash',
-    name: 'Gemini 2.5 Flash',
+    id: 'gemini-3.5-flash-lite',
+    name: 'Gemini 3.5 Flash-Lite',
     badge: 'Recomendado',
-    description: 'Equilibrio óptimo entre velocidad, razonamiento estratégico y cuota gratuita.',
+    description: 'Ultra rápido, ideal para uso diario y consultas ágiles del holding.',
   },
   {
-    id: 'gemini-2.5-flash-lite',
-    name: 'Gemini 2.5 Flash-Lite',
-    badge: 'Ultra rápido',
-    description: 'Máxima velocidad y mayor límite diario gratuito para consultas rápidas.',
+    id: 'gemini-3.6-flash',
+    name: 'Gemini 3.6 Flash',
+    badge: 'Equilibrado',
+    description: 'Excelente calidad para redacción comercial, outreach y estrategia.',
   },
   {
-    id: 'gemini-2.5-pro',
-    name: 'Gemini 2.5 Pro',
-    badge: 'Profundo',
-    description: 'Análisis complejo, propuestas comerciales largas y estrategia avanzada.',
+    id: 'gemini-3.8-flash',
+    name: 'Gemini 3.8 Flash',
+    badge: 'Avanzado',
+    description: 'Máxima inteligencia para análisis complejos, propuestas y planificación.',
   },
 ] as const;
 
@@ -29,7 +29,7 @@ const VALID_MODEL_IDS = new Set<string>(AVAILABLE_GEMINI_MODELS.map((m) => m.id)
 
 function normalizeModel(model?: string): string {
   if (!model || !VALID_MODEL_IDS.has(model)) {
-    return 'gemini-2.5-flash';
+    return 'gemini-3.5-flash-lite';
   }
   return model;
 }
@@ -43,7 +43,7 @@ const DEFAULT_WELCOME_MESSAGE = {
 
 const DEFAULT_STATE: AureaState = {
   apiKey: '',
-  apiModel: 'gemini-2.5-flash',
+  apiModel: 'gemini-3.5-flash-lite',
   tasksCompleted: [],
   kpiValues: {},
   notes: {},

@@ -84,19 +84,34 @@ export function useGemini(state: AureaState) {
       setError(null);
 
       try {
-        const model = state.apiModel || 'gemini-2.5-flash';
+        const model = state.apiModel || 'gemini-3.5-flash-lite';
         const useStream = Boolean(options?.onChunk);
         const endpoint = useStream
           ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`
           : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-        // Include up to last 14 turns of chat history so the Agent remembers context
-        const priorMessages = (options?.history ?? []).slice(-14).map((msg) => ({
-          role: msg.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: msg.content }],
-        }));
+        // Build valid alternating turn history starting with a user turn (skip leading welcome assistant message)
+        const rawHistory = (options?.history ?? []).slice(-14);
+        const firstUserIdx = rawHistory.findIndex((m) => m.role === 'user');
+        const trimmedHistory = firstUserIdx >= 0 ? rawHistory.slice(firstUserIdx) : [];
 
-        const contents = [...priorMessages, { role: 'user', parts: [{ text: prompt }] }];
+        const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+        for (const msg of trimmedHistory) {
+          const role = msg.role === 'assistant' ? 'model' : 'user';
+          const last = contents[contents.length - 1];
+          if (last && last.role === role) {
+            last.parts[0].text += `\n\n${msg.content}`;
+          } else {
+            contents.push({ role, parts: [{ text: msg.content }] });
+          }
+        }
+
+        const lastTurn = contents[contents.length - 1];
+        if (lastTurn && lastTurn.role === 'user') {
+          lastTurn.parts[0].text += `\n\n${prompt}`;
+        } else {
+          contents.push({ role: 'user', parts: [{ text: prompt }] });
+        }
 
         const response = await fetch(endpoint, {
           method: 'POST',
@@ -105,9 +120,6 @@ export function useGemini(state: AureaState) {
             contents,
             systemInstruction: {
               parts: [{ text: buildDynamicSystemPrompt(state) }],
-            },
-            generationConfig: {
-              temperature: 0.7,
             },
           }),
         });
@@ -118,6 +130,18 @@ export function useGemini(state: AureaState) {
           };
           throw new Error(errJson.error?.message || `Error ${response.status}: ${response.statusText}`);
         }
+
+        const extractVisibleText = (payload: {
+          candidates?: Array<{
+            content?: { parts?: Array<{ text?: string; thought?: boolean }> };
+          }>;
+        }): string => {
+          const parts = payload.candidates?.[0]?.content?.parts ?? [];
+          return parts
+            .filter((p) => typeof p.text === 'string' && !p.thought)
+            .map((p) => p.text)
+            .join('');
+        };
 
         if (useStream && options?.onChunk) {
           const reader = response.body?.getReader();
@@ -133,7 +157,6 @@ export function useGemini(state: AureaState) {
 
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
-            // Keep incomplete trailing line in buffer so JSON chunks are never truncated
             buffer = lines.pop() ?? '';
 
             for (const rawLine of lines) {
@@ -143,10 +166,8 @@ export function useGemini(state: AureaState) {
               if (!jsonStr || jsonStr === '[DONE]') continue;
 
               try {
-                const parsed = JSON.parse(jsonStr) as {
-                  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-                };
-                const chunk = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsed = JSON.parse(jsonStr);
+                const chunk = extractVisibleText(parsed);
                 if (chunk) {
                   fullText += chunk;
                   options.onChunk(chunk);
@@ -161,10 +182,8 @@ export function useGemini(state: AureaState) {
           return fullText;
         }
 
-        const data = (await response.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        };
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+        const data = await response.json();
+        const text = extractVisibleText(data);
         setIsLoading(false);
         return text;
       } catch (err) {

@@ -68,6 +68,9 @@ body {
 
 #root {
   min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   display: flex;
 }
 
@@ -112,6 +115,8 @@ a {
 .app-shell {
   display: flex;
   width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   min-height: 100dvh;
   background: var(--bg-canvas);
 }
@@ -1235,6 +1240,15 @@ a {
   .chat-shell {
     height: calc(100dvh - var(--topbar-height) - var(--mobile-nav-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 56px);
     min-height: 440px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .page-subtitle {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .toast-bar {
@@ -1274,10 +1288,15 @@ a {
     color: var(--gold-bright);
   }
 
+  /* Match .input/.textarea/.select specificity so iOS NEVER auto-zooms on focus */
+  .input,
+  .textarea,
+  .select,
   input,
   textarea,
   select {
-    font-size: 16px;
+    font-size: 16px !important;
+    max-width: 100%;
   }
 }
 
