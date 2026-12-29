@@ -9,6 +9,7 @@ import {
   Bot,
   Sparkles,
   RotateCcw,
+  Mic,
 } from 'lucide-react';
 import { useAureaState } from './hooks/useAureaState';
 import { Sidebar } from './components/Sidebar';
@@ -21,6 +22,7 @@ import { AgenteChat } from './components/AgenteChat';
 import { Generador } from './components/Generador';
 import { Configuracion } from './components/Configuracion';
 import { CommandSearch } from './components/CommandSearch';
+import { VoiceAssistantModal } from './components/VoiceAssistantModal';
 import type { EmpresaId, ViewId } from './types/aurea';
 
 const EMPRESA_IDS: EmpresaId[] = ['ag', 'mady', 'glace', 'latam', 'conclart', 'wopress', 'ecom'];
@@ -30,6 +32,7 @@ export function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; undoTaskId?: string } | null>(null);
 
   const {
@@ -167,6 +170,18 @@ export function App() {
           </div>
 
           <div className="topbar-right">
+            <button
+              type="button"
+              id="aurea-voice-btn"
+              className="voice-trigger-btn"
+              onClick={() => setVoiceOpen(true)}
+              title="AUREA Voz · Modo Conducción (comandos por voz)"
+              aria-label="Abrir AUREA Voz"
+            >
+              <Mic size={15} />
+              <span className="voice-trigger-label">Voz</span>
+            </button>
+
             <button
               type="button"
               id="aurea-sync-btn"
@@ -309,6 +324,18 @@ export function App() {
         tasksCompleted={state.tasksCompleted}
         customTasks={state.customTasks}
         onToggleTask={handleToggleTask}
+      />
+
+      {/* AUREA Voz · Modo Conducción */}
+      <VoiceAssistantModal
+        open={voiceOpen}
+        onClose={() => setVoiceOpen(false)}
+        state={state}
+        onNavigate={handleNavigate}
+        onToggleTask={handleToggleTask}
+        onAddCustomTask={addCustomTask}
+        onNoteChange={setNote}
+        onAddChatMessage={addChatMessage}
       />
 
       {/* Native Undo Toast */}
