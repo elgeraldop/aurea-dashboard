@@ -1,0 +1,180 @@
+import { useCallback, useState } from 'react';
+import { EMPRESAS, HOLDING_KPIS } from '../data/empresas';
+import { getAureaDateContext } from '../data/dates';
+import type { AureaState, ChatMessage } from '../types/aurea';
+
+function buildDynamicSystemPrompt(state: AureaState): string {
+  const dateCtx = getAureaDateContext();
+
+  const empresaStats = EMPRESAS.map((emp) => {
+    const baseTasks = emp.fases.flatMap((f) => f.tasks);
+    const customTasks = state.customTasks.filter((t) => t.empresaId === emp.id);
+    const total = baseTasks.length + customTasks.length;
+    const done =
+      baseTasks.filter((t) => state.tasksCompleted.includes(t.id)).length +
+      customTasks.filter((t) => state.tasksCompleted.includes(t.id)).length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const note = state.notes[emp.id]?.trim();
+    return `- ${emp.nombre} (${emp.id}): ${done}/${total} tareas (${pct}%). ${emp.tagline}. Meta M3: ${emp.m3}, Meta M6: ${emp.m6}.${note ? ` Notas actuales: "${note.slice(0, 140)}"` : ''}`;
+  }).join('\n');
+
+  const kpiSummary = HOLDING_KPIS.map((k) => {
+    const val = state.kpiValues[`holding:${k.id}`] || state.kpiValues[k.id] || k.current;
+    return `- ${k.label}: Actual ${val} / Meta ${k.target}`;
+  }).join('\n');
+
+  const urgentPending = EMPRESAS.flatMap((emp) =>
+    emp.fases.flatMap((f) =>
+      f.tasks
+        .filter((t) => (t.urgent || t.hoy) && !state.tasksCompleted.includes(t.id))
+        .map((t) => `- [${emp.nombre} · ${f.period}] ${t.text}`)
+    )
+  )
+    .slice(0, 12)
+    .join('\n');
+
+  return `Eres el Agente AUREA, el asesor estratégico personal exclusivo de Geraldo Meneses para su holding de 7 empresas (AUREA Enterprises).
+
+FECHAS Y CONTEXTO REAL ACTUAL:
+- Fecha actual: ${dateCtx.formattedToday}
+- Arranque oficial del plan 2027: Lunes 11 de enero de 2027 (reactivación del comercio global)
+- Estado actual del cronograma: ${dateCtx.phaseLabel} (${dateCtx.isPreLaunch ? `Faltan ${dateCtx.daysToStart} días para el 11 de enero` : `Semana ${dateCtx.currentWeek}`})
+- Misión Madrid Presencial: 15–24 de diciembre de 2027 (faltan ${dateCtx.daysToMadrid} días)
+- Foco activo: ${dateCtx.activeFocusSummary}
+
+EMPRESAS DEL HOLDING Y PROGRESO REAL:
+${empresaStats}
+
+KPIs DEL HOLDING:
+${kpiSummary}
+
+TAREAS URGENTES PENDIENTES (top 12):
+${urgentPending || 'Todas las tareas urgentes están completadas.'}
+
+REGLAS DE ORO DE AUREA:
+1. Una empresa a la vez por semana. Foco distribuido = cero ingresos.
+2. 80% de los cierres vienen del follow-up.
+3. Hecho es mejor que perfecto.
+4. Presencial = ticket 2-3x mayor. Misión Madrid: 15–24 Dic 2027.
+5. Cada post de LinkedIn es un prospecto que te encuentra solo.
+
+Responde siempre en español claro y directo, sin relleno. Usa Markdown (negritas, listas, encabezados cortos) para estructurar respuestas accionables como un socio estratégico que conoce cada número y tarea del holding.`;
+}
+
+export function useGemini(state: AureaState) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const sendMessage = useCallback(
+    async (
+      prompt: string,
+      options?: {
+        history?: ChatMessage[];
+        onChunk?: (chunkText: string) => void;
+      }
+    ): Promise<string> => {
+      const apiKey = state.apiKey.trim();
+      if (!apiKey) {
+        setError('No hay API key configurada. Ve a Configuración y guarda tu Gemini API key.');
+        return '';
+      }
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const model = state.apiModel || 'gemini-2.5-flash';
+        const useStream = Boolean(options?.onChunk);
+        const endpoint = useStream
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        // Include up to last 14 turns of chat history so the Agent remembers context
+        const priorMessages = (options?.history ?? []).slice(-14).map((msg) => ({
+          role: msg.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: msg.content }],
+        }));
+
+        const contents = [...priorMessages, { role: 'user', parts: [{ text: prompt }] }];
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents,
+            systemInstruction: {
+              parts: [{ text: buildDynamicSystemPrompt(state) }],
+            },
+            generationConfig: {
+              temperature: 0.7,
+            },
+          }),
+        });
+
+        if (!response.ok) {
+          const errJson = (await response.json().catch(() => ({}))) as {
+            error?: { message?: string };
+          };
+          throw new Error(errJson.error?.message || `Error ${response.status}: ${response.statusText}`);
+        }
+
+        if (useStream && options?.onChunk) {
+          const reader = response.body?.getReader();
+          if (!reader) throw new Error('Streaming no disponible en este navegador.');
+
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let fullText = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            // Keep incomplete trailing line in buffer so JSON chunks are never truncated
+            buffer = lines.pop() ?? '';
+
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith('data:')) continue;
+              const jsonStr = line.slice(5).trim();
+              if (!jsonStr || jsonStr === '[DONE]') continue;
+
+              try {
+                const parsed = JSON.parse(jsonStr) as {
+                  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+                };
+                const chunk = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (chunk) {
+                  fullText += chunk;
+                  options.onChunk(chunk);
+                }
+              } catch {
+                // Ignore partial/keepalive SSE frames
+              }
+            }
+          }
+
+          setIsLoading(false);
+          return fullText;
+        }
+
+        const data = (await response.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        };
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+        setIsLoading(false);
+        return text;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Error desconocido al conectar con Gemini.';
+        setError(msg);
+        setIsLoading(false);
+        return '';
+      }
+    },
+    [state]
+  );
+
+  return { sendMessage, isLoading, error, clearError: () => setError(null) };
+}

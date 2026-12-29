@@ -1,0 +1,217 @@
+import { useEffect, useRef, useState } from 'react';
+import { Send, Trash2, Copy, Check, Bot, AlertCircle, Settings } from 'lucide-react';
+import { QUICK_PROMPTS } from '../data/templates';
+import { useGemini } from '../hooks/useGemini';
+import { MarkdownRenderer } from './MarkdownRenderer';
+import type { AureaState, ViewId } from '../types/aurea';
+
+interface AgenteChatProps {
+  state: AureaState;
+  onAddMessage: (role: 'user' | 'assistant', content: string) => void;
+  onClearChat: () => void;
+  onNavigate: (view: ViewId) => void;
+}
+
+export function AgenteChat({ state, onAddMessage, onClearChat, onNavigate }: AgenteChatProps) {
+  const [input, setInput] = useState('');
+  const [streamingText, setStreamingText] = useState('');
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  const { sendMessage, isLoading, error } = useGemini(state);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [state.chatHistory, streamingText]);
+
+  const handleSend = async (customPrompt?: string) => {
+    const text = (customPrompt ?? input).trim();
+    if (!text || isLoading) return;
+
+    const historyBefore = state.chatHistory;
+    setInput('');
+    onAddMessage('user', text);
+    setStreamingText('');
+
+    const reply = await sendMessage(text, {
+      history: historyBefore,
+      onChunk: (chunk) => {
+        setStreamingText((prev) => prev + chunk);
+      },
+    });
+
+    setStreamingText('');
+    if (reply) {
+      onAddMessage('assistant', reply);
+    }
+  };
+
+  const handleCopy = (text: string, idx: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIdx(idx);
+    window.setTimeout(() => setCopiedIdx(null), 1800);
+  };
+
+  return (
+    <div className="chat-shell">
+      <header className="page-header" style={{ marginBottom: 14 }}>
+        <div>
+          <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Bot size={22} color="var(--gold-bright)" />
+            Agente AUREA IA
+          </h1>
+          <p className="page-subtitle">
+            Con memoria conversacional, progreso real del holding y cronograma desde el 11 Ene 2027 · Modelo:{' '}
+            <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--gold-bright)' }}>{state.apiModel}</code>
+          </p>
+        </div>
+
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onClearChat}>
+          <Trash2 size={14} />
+          Limpiar chat
+        </button>
+      </header>
+
+      {!state.apiKey && (
+        <div
+          className="card"
+          style={{
+            marginBottom: 14,
+            padding: '12px 16px',
+            borderColor: 'var(--gold-border)',
+            background: 'var(--gold-soft)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+            <AlertCircle size={16} color="var(--gold-bright)" />
+            <span>Configura tu Gemini API key local para activar al Agente AUREA IA.</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => onNavigate('config')}
+          >
+            <Settings size={13} />
+            Ir a Configuración
+          </button>
+        </div>
+      )}
+
+      {/* Quick Prompts */}
+      <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 10, marginBottom: 8 }}>
+        {QUICK_PROMPTS.map((qp) => (
+          <button
+            key={qp.label}
+            type="button"
+            className="btn btn-secondary btn-sm"
+            style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+            disabled={isLoading}
+            onClick={() => handleSend(qp.prompt)}
+          >
+            {qp.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Messages */}
+      <div className="chat-messages">
+        {state.chatHistory.map((msg, idx) => (
+          <div key={`${msg.timestamp}-${idx}`} className={`chat-bubble ${msg.role}`}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+              <span
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.07em',
+                  color: msg.role === 'assistant' ? 'var(--gold-bright)' : 'var(--text-secondary)',
+                }}
+              >
+                {msg.role === 'assistant' ? 'Agente AUREA' : 'Geraldo'}
+              </span>
+              {msg.role === 'assistant' && (
+                <button
+                  type="button"
+                  className="icon-btn"
+                  style={{ width: 24, height: 24 }}
+                  onClick={() => handleCopy(msg.content, idx)}
+                  title="Copiar respuesta"
+                >
+                  {copiedIdx === idx ? <Check size={12} color="var(--emerald)" /> : <Copy size={12} />}
+                </button>
+              )}
+            </div>
+            {msg.role === 'assistant' ? (
+              <MarkdownRenderer content={msg.content} />
+            ) : (
+              <div style={{ whiteSpace: 'pre-wrap' }}>{msg.content}</div>
+            )}
+          </div>
+        ))}
+
+        {streamingText && (
+          <div className="chat-bubble assistant">
+            <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--gold-bright)', marginBottom: 6 }}>
+              Agente AUREA · escribiendo...
+            </div>
+            <MarkdownRenderer content={streamingText} />
+          </div>
+        )}
+
+        {error && (
+          <div
+            style={{
+              padding: '10px 14px',
+              borderRadius: 10,
+              background: 'var(--crimson-soft)',
+              border: '1px solid rgba(239,68,68,0.28)',
+              color: '#fca5a5',
+              fontSize: 13,
+            }}
+          >
+            {error}
+          </div>
+        )}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Input Bar */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSend();
+        }}
+        style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}
+      >
+        <textarea
+          className="textarea"
+          style={{ minHeight: 48, maxHeight: 140, flex: 1 }}
+          placeholder="Pregúntale al Agente AUREA (Enter para enviar, Shift+Enter nueva línea)..."
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              handleSend();
+            }
+          }}
+          disabled={isLoading}
+        />
+        <button
+          type="submit"
+          className="btn btn-primary"
+          style={{ height: 48, padding: '0 18px' }}
+          disabled={isLoading || !input.trim()}
+        >
+          <Send size={15} />
+          Enviar
+        </button>
+      </form>
+    </div>
+  );
+}
