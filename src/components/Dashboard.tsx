@@ -26,7 +26,7 @@ const GOLDEN_RULES = [
   'Una empresa a la vez por semana. Foco distribuido = cero ingresos.',
   '80% de los cierres vienen del follow-up.',
   'Hecho es mejor que perfecto.',
-  'Presencial = ticket 2–3x mayor. Misión Madrid: 15–24 Dic 2027.',
+  'Presencial = ticket 2–3x mayor. Madrid: Exploratorio 15–24 Jun + Cierre 15–24 Dic 2027.',
   'Cada post de LinkedIn es un prospecto que te encuentra solo.',
 ];
 
@@ -398,7 +398,7 @@ export function Dashboard({
       <section className="card">
         <div className="section-header" style={{ marginBottom: 12 }}>
           <h2 className="section-title">Reglas de Oro AUREA</h2>
-          <span className="tag tag-gold">Misión Madrid: 15–24 Dic 2027</span>
+          <span className="tag tag-gold">Madrid: Jun 15–24 · Dic 15–24</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
           {GOLDEN_RULES.map((rule, idx) => (

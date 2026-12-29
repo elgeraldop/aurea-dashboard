@@ -91,8 +91,8 @@ export const QUICK_PROMPTS: QuickPrompt[] = [
       '¿Cuál es el plan exacto para cerrar la primera comisión en MADY antes del 7 de febrero de 2027? Dame pasos accionables.',
   },
   {
-    label: 'Misión Madrid',
+    label: 'Madrid Jun & Dic',
     prompt:
-      '¿Qué debo preparar para la misión ejecutiva presencial a Madrid del 15-24 de diciembre de 2027? Dame agenda y checklist por empresa.',
+      'Diseña el plan para mis dos viajes a Madrid 2027: el Viaje Exploratorio (15-24 de junio, con las empresas ya operando y Ley 14/2013) y la Misión de Cierre (15-24 de diciembre). Dame objetivos y checklist por empresa.',
   },
 ];

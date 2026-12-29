@@ -1,11 +1,15 @@
 export interface AureaDateContext {
   now: Date;
   startDate: Date;
-  madridDate: Date;
+  madridJuneDate: Date;
+  madridDecDate: Date;
   formattedToday: string;
   isPreLaunch: boolean;
   daysToStart: number;
-  daysToMadrid: number;
+  daysToMadridJune: number;
+  daysToMadridDec: number;
+  nextMadridLabel: string;
+  daysToNextMadrid: number;
   currentWeek: number;
   phaseLabel: string;
   sidebarStatus: string;
@@ -16,11 +20,18 @@ export interface AureaDateContext {
 
 /**
  * Arranque oficial AUREA 2027: Lunes 11 de enero de 2027
- * (reactivacion real del comercio global tras festivos de Ano Nuevo y Reyes).
+ * (reactivación real del comercio global tras Año Nuevo y Reyes).
+ *
+ * Doble presencialidad estratégica en Madrid 2027:
+ * 1) Viaje Exploratorio: 15–24 de junio de 2027 (antes del parón de verano europeo,
+ *    con 5 meses de tracción activa + Ley 14/2013 + scouting B2B).
+ * 2) Misión de Cierre & Expansión: 15–24 de diciembre de 2027 (cierres anuales 2-3x).
  */
 export const AUREA_START_DATE = new Date(2027, 0, 11, 0, 0, 0);
-export const AUREA_MADRID_DATE = new Date(2027, 11, 15, 0, 0, 0);
-export const AUREA_MADRID_END_DATE = new Date(2027, 11, 24, 23, 59, 59);
+export const AUREA_MADRID_JUNE_DATE = new Date(2027, 5, 15, 0, 0, 0);
+export const AUREA_MADRID_JUNE_END = new Date(2027, 5, 24, 23, 59, 59);
+export const AUREA_MADRID_DEC_DATE = new Date(2027, 11, 15, 0, 0, 0);
+export const AUREA_MADRID_DEC_END = new Date(2027, 11, 24, 23, 59, 59);
 
 const MS_PER_DAY = 86_400_000;
 
@@ -33,24 +44,39 @@ export function getAureaDateContext(referenceDate: Date = new Date()): AureaDate
   }).format(now);
 
   const daysToStart = Math.max(0, Math.ceil((AUREA_START_DATE.getTime() - now.getTime()) / MS_PER_DAY));
-  const daysToMadrid = Math.max(0, Math.ceil((AUREA_MADRID_DATE.getTime() - now.getTime()) / MS_PER_DAY));
+  const daysToMadridJune = Math.max(
+    0,
+    Math.ceil((AUREA_MADRID_JUNE_DATE.getTime() - now.getTime()) / MS_PER_DAY)
+  );
+  const daysToMadridDec = Math.max(
+    0,
+    Math.ceil((AUREA_MADRID_DEC_DATE.getTime() - now.getTime()) / MS_PER_DAY)
+  );
+
+  const targetingJune = now <= AUREA_MADRID_JUNE_END;
+  const nextMadridLabel = targetingJune ? 'Madrid Jun' : 'Madrid Dic';
+  const daysToNextMadrid = targetingJune ? daysToMadridJune : daysToMadridDec;
 
   if (now < AUREA_START_DATE) {
     return {
       now,
       startDate: AUREA_START_DATE,
-      madridDate: AUREA_MADRID_DATE,
+      madridJuneDate: AUREA_MADRID_JUNE_DATE,
+      madridDecDate: AUREA_MADRID_DEC_DATE,
       formattedToday,
       isPreLaunch: true,
       daysToStart,
-      daysToMadrid,
+      daysToMadridJune,
+      daysToMadridDec,
+      nextMadridLabel,
+      daysToNextMadrid,
       currentWeek: 0,
       phaseLabel: 'Pre-arranque · 11 Ene 2027',
       sidebarStatus: `Arranca en ${daysToStart}d`,
-      headerBadge: `Arranque: 11 Ene · Madrid: ${daysToMadrid}d`,
+      headerBadge: `Arranque: 11 Ene · ${nextMadridLabel}: ${daysToNextMadrid}d`,
       dashboardSubtitle: `${formattedToday} — Faltan ${daysToStart} días para el arranque global (11 Ene 2027)`,
       activeFocusSummary:
-        'Pre-arranque antes del 11 de enero de 2027. Preparar Semana 1-2 de Atlántico Growth (Presencia) y Setup urgente de MADY (11-17 Ene).',
+        'Pre-arranque antes del 11 de enero de 2027. Preparar Semana 1-2 de Atlántico Growth (Presencia) y Setup urgente de MADY (11-17 Ene) rumbo al viaje exploratorio a Madrid en junio.',
     };
   }
 
@@ -76,18 +102,26 @@ export function getAureaDateContext(referenceDate: Date = new Date()): AureaDate
     phaseLabel = 'Fase 4 · Mar 8–Abr 30';
     activeFocusSummary =
       'Marzo–Abril 2027: 10 propietarios activos en MADY, 10+ suscriptores en La Caja GLACE, crecimiento en comunidad CONCLART y escala.';
+  } else if (now < AUREA_MADRID_JUNE_DATE) {
+    phaseLabel = 'Prep Exploratorio · May–Jun 14';
+    activeFocusSummary =
+      'Mayo–14 Jun 2027: Consolidación de tracción en las 7 empresas, expediente Ley 14/2013 listo y agenda confirmada para el Viaje Exploratorio Madrid (15-24 Jun).';
+  } else if (now <= AUREA_MADRID_JUNE_END) {
+    phaseLabel = 'Madrid Exploratorio · Jun 15–24';
+    activeFocusSummary =
+      'VIAJE EXPLORATORIO MADRID (15-24 Jun 2027): Trámite/validación Ley 14/2013, reuniones presenciales exploratorias AG, coliving MADY, scouting restaurantes GLACE y barrios CONCLART.';
   } else if (now.getMonth() <= 9) {
-    phaseLabel = 'Consolidación · May–Oct';
+    phaseLabel = 'Escala Q3–Q4 · Jul–Oct';
     activeFocusSummary =
-      'Mayo–Octubre 2027: Consolidación de ingresos recurrentes, expediente Ley 14/2013 (Jun 2027) y evaluación Amazon FBA S2.';
-  } else if (now < AUREA_MADRID_DATE) {
-    phaseLabel = 'Prep Madrid · Nov–Dic 14';
+      'Julio–Octubre 2027: Seguimiento a contactos calientes del viaje exploratorio de junio, escala de ingresos recurrentes y evaluación Amazon FBA S2.';
+  } else if (now < AUREA_MADRID_DEC_DATE) {
+    phaseLabel = 'Prep Cierre Madrid · Nov–Dic 14';
     activeFocusSummary =
-      'Noviembre–14 Dic 2027: Agenda confirmada de reuniones presenciales B2B y cierres para Misión Madrid (Dic 15-24).';
-  } else if (now <= AUREA_MADRID_END_DATE) {
-    phaseLabel = 'Misión Madrid · Dic 15–24';
+      'Noviembre–14 Dic 2027: Confirmación de cierres presenciales B2B y contratos 2028 para la Misión de Cierre en Madrid (Dic 15-24).';
+  } else if (now <= AUREA_MADRID_DEC_END) {
+    phaseLabel = 'Misión Cierre Madrid · Dic 15–24';
     activeFocusSummary =
-      'MISIÓN MADRID PRESENCIAL (15-24 Dic 2027): Cierre presencial AG, coliving MADY, catas B2B GLACE y espacios CONCLART.';
+      'MISIÓN DE CIERRE MADRID (15-24 Dic 2027): Firma presencial AG, contratos B2B coliving MADY, catas B2B GLACE y espacios CONCLART.';
   } else {
     phaseLabel = 'Post-Misión Madrid · 2028';
     activeFocusSummary = 'Cierre de ciclo 2027 y planificación estratégica de expansión 2028.';
@@ -96,15 +130,19 @@ export function getAureaDateContext(referenceDate: Date = new Date()): AureaDate
   return {
     now,
     startDate: AUREA_START_DATE,
-    madridDate: AUREA_MADRID_DATE,
+    madridJuneDate: AUREA_MADRID_JUNE_DATE,
+    madridDecDate: AUREA_MADRID_DEC_DATE,
     formattedToday,
     isPreLaunch: false,
     daysToStart: 0,
-    daysToMadrid,
+    daysToMadridJune,
+    daysToMadridDec,
+    nextMadridLabel,
+    daysToNextMadrid,
     currentWeek,
     phaseLabel,
     sidebarStatus: `Sem ${currentWeek} · ${phaseLabel.split('·')[0].trim()}`,
-    headerBadge: `${phaseLabel} · Madrid: ${daysToMadrid}d`,
+    headerBadge: `${phaseLabel} · ${nextMadridLabel}: ${daysToNextMadrid}d`,
     dashboardSubtitle: `${formattedToday} — Semana ${currentWeek} · ${phaseLabel}`,
     activeFocusSummary,
   };

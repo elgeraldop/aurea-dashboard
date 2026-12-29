@@ -64,7 +64,7 @@ export function Calendario({ onNavigate }: CalendarioProps) {
         <div>
           <h1 className="page-title">Calendario AUREA 2027</h1>
           <p className="page-subtitle">
-            Arranque operativo el <strong style={{ color: 'var(--gold-bright)' }}>Lunes 11 de enero de 2027</strong> · Misión Madrid 15–24 Dic
+            Arranque <strong style={{ color: 'var(--gold-bright)' }}>11 Ene 2027</strong> · Viaje Exploratorio Madrid <strong style={{ color: 'var(--gold-bright)' }}>15–24 Jun</strong> · Misión Cierre <strong style={{ color: 'var(--gold-bright)' }}>15–24 Dic</strong>
           </p>
         </div>
 
@@ -75,12 +75,13 @@ export function Calendario({ onNavigate }: CalendarioProps) {
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => jumpTo(1, 7)}>
             Feb · Cierres
           </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => jumpTo(5, 15)}>
-            Jun · Ley 14/2013
-          </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => jumpTo(11, 15)}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => jumpTo(5, 15)}>
             <MapPin size={13} />
-            Misión Madrid
+            15 Jun · Exploratorio
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => jumpTo(11, 15)}>
+            <MapPin size={13} />
+            15 Dic · Cierre
           </button>
         </div>
       </header>

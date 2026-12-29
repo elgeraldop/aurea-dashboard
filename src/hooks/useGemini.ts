@@ -39,7 +39,8 @@ FECHAS Y CONTEXTO REAL ACTUAL:
 - Fecha actual: ${dateCtx.formattedToday}
 - Arranque oficial del plan 2027: Lunes 11 de enero de 2027 (reactivación del comercio global)
 - Estado actual del cronograma: ${dateCtx.phaseLabel} (${dateCtx.isPreLaunch ? `Faltan ${dateCtx.daysToStart} días para el 11 de enero` : `Semana ${dateCtx.currentWeek}`})
-- Misión Madrid Presencial: 15–24 de diciembre de 2027 (faltan ${dateCtx.daysToMadrid} días)
+- Viaje Exploratorio Madrid (mitad de año): 15–24 de junio de 2027 (faltan ${dateCtx.daysToMadridJune} días) — con 5 meses de tracción activa, Ley 14/2013 y scouting B2B antes del verano europeo
+- Misión de Cierre Madrid (fin de año): 15–24 de diciembre de 2027 (faltan ${dateCtx.daysToMadridDec} días) — cierres presenciales de alto ticket y contratos 2028
 - Foco activo: ${dateCtx.activeFocusSummary}
 
 EMPRESAS DEL HOLDING Y PROGRESO REAL:
@@ -55,7 +56,7 @@ REGLAS DE ORO DE AUREA:
 1. Una empresa a la vez por semana. Foco distribuido = cero ingresos.
 2. 80% de los cierres vienen del follow-up.
 3. Hecho es mejor que perfecto.
-4. Presencial = ticket 2-3x mayor. Misión Madrid: 15–24 Dic 2027.
+4. Presencial = ticket 2-3x mayor. Doble viaje Madrid 2027: Exploratorio (15–24 Jun) + Cierre (15–24 Dic).
 5. Cada post de LinkedIn es un prospecto que te encuentra solo.
 
 Responde siempre en español claro y directo, sin relleno. Usa Markdown (negritas, listas, encabezados cortos) para estructurar respuestas accionables como un socio estratégico que conoce cada número y tarea del holding.`;
