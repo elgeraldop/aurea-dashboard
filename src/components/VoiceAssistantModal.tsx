@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Mic,
   Square,
@@ -9,6 +10,7 @@ import {
   HelpCircle,
   Loader2,
   Radio,
+  Send,
 } from 'lucide-react';
 import { useGemini } from '../hooks/useGemini';
 import { useVoiceAssistant } from '../hooks/useVoiceAssistant';
@@ -55,8 +57,9 @@ export function VoiceAssistantModal({
   onNoteChange,
   onAddChatMessage,
 }: VoiceAssistantModalProps) {
-  const [handsFree, setHandsFree] = useState(true);
+  const [handsFree, setHandsFree] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [manualInput, setManualInput] = useState('');
   const [lastHeard, setLastHeard] = useState('');
   const [lastReply, setLastReply] = useState(
     'Toca el botón dorado y dime qué necesitas: consultar pendientes, crear una tarea, dictar una nota o hablar con tu asesor AUREA.'
@@ -67,7 +70,6 @@ export function VoiceAssistantModal({
   handsFreeRef.current = handsFree;
 
   const { sendMessage } = useGemini(state);
-
   const handleCommandRef = useRef<(transcript: string) => Promise<void>>(async () => {});
 
   const voice = useVoiceAssistant({
@@ -77,12 +79,35 @@ export function VoiceAssistantModal({
     },
   });
 
+  // Lock background scroll & support Escape key while overlay is open
+  useEffect(() => {
+    if (!open) {
+      voice.stopAll();
+      return;
+    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        voice.stopAll();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
   const handleCommand = useCallback(
     async (transcript: string) => {
       setLastHeard(transcript);
       setActionBadge(null);
 
-      // 1. Try instant local command (navigation, create task, voice note, complete task, briefing, Madrid clock)
+      // 1. Instant local commands
       const localResult = executeLocalVoiceCommand(transcript, {
         state,
         onNavigate,
@@ -96,7 +121,6 @@ export function VoiceAssistantModal({
         setLastReply(localResult.spokenReply);
 
         voice.speak(localResult.spokenReply, () => {
-          // If navigated to a specific view, stay open only if handsFree is on & user didn't close
           if (handsFreeRef.current && open) {
             window.setTimeout(() => {
               if (handsFreeRef.current) voice.startListening();
@@ -106,7 +130,7 @@ export function VoiceAssistantModal({
         return;
       }
 
-      // 2. Otherwise ask Agente AUREA IA (Gemini 3) in driving-friendly spoken mode
+      // 2. Fallback to Agente AUREA IA (Gemini 3) in spoken driving mode
       if (!state.apiKey.trim()) {
         const noKeyMsg =
           'Para preguntas abiertas con IA necesito tu Gemini API key en Configuración. Mientras tanto puedes usar comandos locales como resumen, qué tengo hoy, crear tarea o anotar.';
@@ -157,14 +181,12 @@ export function VoiceAssistantModal({
 
   handleCommandRef.current = handleCommand;
 
-  // Stop speech/mic whenever modal closes
-  useEffect(() => {
-    if (!open) {
-      voice.stopAll();
-    }
-  }, [open]);
-
   if (!open) return null;
+
+  const handleClose = () => {
+    voice.stopAll();
+    onClose();
+  };
 
   const handleOrbTap = () => {
     if (voice.phase === 'listening') {
@@ -182,9 +204,17 @@ export function VoiceAssistantModal({
   };
 
   const handleQuickAction = (cmd: string) => {
-    voice.unlockAudio();
     voice.stopAll();
     handleCommand(cmd);
+  };
+
+  const handleManualSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const txt = manualInput.trim();
+    if (!txt) return;
+    setManualInput('');
+    voice.stopAll();
+    handleCommand(txt);
   };
 
   const phaseTitle =
@@ -200,7 +230,7 @@ export function VoiceAssistantModal({
     voice.setSpeechRate((prev) => (prev < 1 ? 1.05 : prev < 1.2 ? 1.25 : 0.92));
   };
 
-  return (
+  return createPortal(
     <div
       className="voice-overlay"
       role="dialog"
@@ -209,32 +239,43 @@ export function VoiceAssistantModal({
     >
       {/* Top Bar */}
       <div className="voice-topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <img
             src="aurea-logo.png"
             alt="AUREA"
             className="mobile-brand-logo"
-            width={32}
-            height={32}
+            width={34}
+            height={34}
           />
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: '0.04em' }}>AUREA Voz</div>
-            <div style={{ fontSize: 11, color: 'var(--gold-bright)', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: '0.03em', lineHeight: 1.15 }}>
+              AUREA Voz
+            </div>
+            <div
+              style={{
+                fontSize: 11,
+                color: 'var(--gold-bright)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
               <Car size={12} />
-              Modo Conducción
+              Conducción
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           <button
             type="button"
             className={`btn btn-sm ${handsFree ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setHandsFree((h) => !h)}
             title="Volver a escuchar automáticamente tras cada respuesta"
+            style={{ minHeight: 36, padding: '0 10px' }}
           >
             <Radio size={13} />
-            {handsFree ? 'Manos libres ON' : 'Manual'}
+            {handsFree ? 'Auto ON' : 'Manual'}
           </button>
 
           <button
@@ -242,19 +283,23 @@ export function VoiceAssistantModal({
             className="btn btn-secondary btn-sm"
             onClick={cycleRate}
             title="Velocidad de voz"
-            style={{ fontFamily: 'var(--font-mono)' }}
+            style={{ fontFamily: 'var(--font-mono)', minHeight: 36, padding: '0 9px' }}
           >
             {voice.speechRate.toFixed(2).replace(/\.00$/, '')}x
           </button>
 
           <button
             type="button"
+            id="close-voice-modal-btn"
             className="icon-btn"
-            style={{ width: 38, height: 38, background: 'rgba(255,255,255,0.06)' }}
-            onClick={() => {
-              voice.stopAll();
-              onClose();
+            style={{
+              width: 38,
+              height: 38,
+              background: 'rgba(255,255,255,0.1)',
+              border: '1px solid rgba(255,255,255,0.14)',
+              color: '#fff',
             }}
+            onClick={handleClose}
             aria-label="Cerrar AUREA Voz"
           >
             <X size={20} />
@@ -283,13 +328,13 @@ export function VoiceAssistantModal({
           <span className="voice-orb-ring voice-orb-ring-2" aria-hidden="true" />
           <span className="voice-orb-core">
             {voice.phase === 'listening' ? (
-              <Square size={36} fill="currentColor" />
+              <Square size={34} fill="currentColor" />
             ) : voice.phase === 'thinking' ? (
-              <Loader2 size={42} className="spin" />
+              <Loader2 size={40} className="spin" />
             ) : voice.phase === 'speaking' ? (
-              <Volume2 size={42} />
+              <Volume2 size={40} />
             ) : (
-              <Mic size={44} />
+              <Mic size={42} />
             )}
           </span>
         </button>
@@ -315,7 +360,7 @@ export function VoiceAssistantModal({
         </div>
       </div>
 
-      {/* Bottom Driving-Friendly Quick Controls */}
+      {/* Bottom Driving-Friendly Controls + Keyboard Dictation Fallback */}
       <div className="voice-footer">
         <div className="voice-shortcuts-grid">
           {QUICK_VOICE_ACTIONS.map((item) => (
@@ -330,15 +375,49 @@ export function VoiceAssistantModal({
           ))}
         </div>
 
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          style={{ marginTop: 10, width: '100%' }}
-          onClick={() => setShowHelp((p) => !p)}
+        {/* Fallback input: works with iPhone's native keyboard dictation mic even if iOS blocks PWA Web Speech */}
+        <form
+          onSubmit={handleManualSubmit}
+          style={{ display: 'flex', gap: 8, marginTop: 10, width: '100%' }}
         >
-          <HelpCircle size={14} />
-          {showHelp ? 'Ocultar comandos de voz' : 'Ver comandos de voz disponibles'}
-        </button>
+          <input
+            type="text"
+            className="input"
+            style={{ flex: 1, minWidth: 0, background: '#111622' }}
+            placeholder="O dicta con el micrófono del teclado..."
+            value={manualInput}
+            onChange={(e) => setManualInput(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ padding: '0 14px', flexShrink: 0 }}
+            disabled={!manualInput.trim()}
+            aria-label="Enviar comando"
+          >
+            <Send size={15} />
+          </button>
+        </form>
+
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            style={{ flex: 1 }}
+            onClick={() => setShowHelp((p) => !p)}
+          >
+            <HelpCircle size={14} />
+            {showHelp ? 'Ocultar comandos' : 'Comandos de voz'}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={handleClose}
+          >
+            Salir
+          </button>
+        </div>
 
         {showHelp && (
           <div className="voice-help-card">
@@ -350,6 +429,7 @@ export function VoiceAssistantModal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

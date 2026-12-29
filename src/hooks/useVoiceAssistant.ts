@@ -40,10 +40,6 @@ interface WakeLockSentinelLike {
   release: () => Promise<void>;
 }
 
-/**
- * Strip markdown formatting so TTS reads natural Spanish speech
- * without pronouncing asterisks, backticks, or hashes.
- */
 export function cleanTextForSpeech(raw: string): string {
   return raw
     .replace(/```[\s\S]*?```/g, ' bloque de código ')
@@ -62,7 +58,6 @@ function pickBestSpanishVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVo
   const spanish = voices.filter((v) => v.lang.toLowerCase().startsWith('es'));
   if (!spanish.length) return null;
 
-  // Prefer natural / enhanced / Siri / Google / Paulina / Monica / Jorge voices
   const preferredPatterns = [
     /siri/i,
     /enhanced/i,
@@ -94,6 +89,10 @@ export function useVoiceAssistant(options: {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const finalBufferRef = useRef('');
   const isManualStopRef = useRef(false);
+  const startedRef = useRef(false);
+  const startWatchdogRef = useRef<number | null>(null);
+  const speakWatchdogRef = useRef<number | null>(null);
+  const speakTokenRef = useRef(0);
   const onFinalRef = useRef(onFinalTranscript);
   const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
@@ -109,7 +108,17 @@ export function useVoiceAssistant(options: {
   const isSttSupported = Boolean(SpeechCtor);
   const isTtsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-  // Load TTS voices (Chrome & Safari populate asynchronously)
+  const clearWatchdogs = useCallback(() => {
+    if (startWatchdogRef.current !== null) {
+      window.clearTimeout(startWatchdogRef.current);
+      startWatchdogRef.current = null;
+    }
+    if (speakWatchdogRef.current !== null) {
+      window.clearTimeout(speakWatchdogRef.current);
+      speakWatchdogRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     if (!isTtsSupported) return;
     const loadVoices = () => {
@@ -122,7 +131,6 @@ export function useVoiceAssistant(options: {
     };
   }, [isTtsSupported]);
 
-  // Screen Wake Lock while Driving Mode overlay is open
   useEffect(() => {
     if (!keepAwake) {
       wakeLockRef.current?.release().catch(() => {});
@@ -140,7 +148,7 @@ export function useVoiceAssistant(options: {
           wakeLockRef.current = await nav.wakeLock.request('screen');
         }
       } catch {
-        // Wake Lock not supported or denied (e.g., low power mode) — safe to ignore
+        // Ignore if unsupported
       }
     };
     requestLock();
@@ -160,29 +168,28 @@ export function useVoiceAssistant(options: {
     };
   }, [keepAwake]);
 
-  // Unlock iOS speechSynthesis inside direct tap gesture
-  const unlockAudio = useCallback(() => {
-    if (!isTtsSupported) return;
-    try {
-      window.speechSynthesis.cancel();
-      const primer = new SpeechSynthesisUtterance(' ');
-      primer.volume = 0;
-      primer.rate = 10;
-      window.speechSynthesis.speak(primer);
-    } catch {
-      // Ignore primer errors
-    }
-  }, [isTtsSupported]);
-
   const stopSpeaking = useCallback(() => {
+    speakTokenRef.current += 1;
+    if (speakWatchdogRef.current !== null) {
+      window.clearTimeout(speakWatchdogRef.current);
+      speakWatchdogRef.current = null;
+    }
     if (isTtsSupported) {
-      window.speechSynthesis.cancel();
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
     }
     setPhase((prev) => (prev === 'speaking' ? 'idle' : prev));
   }, [isTtsSupported]);
 
   const stopListening = useCallback(() => {
     isManualStopRef.current = true;
+    if (startWatchdogRef.current !== null) {
+      window.clearTimeout(startWatchdogRef.current);
+      startWatchdogRef.current = null;
+    }
     try {
       recognitionRef.current?.stop();
     } catch {
@@ -193,17 +200,23 @@ export function useVoiceAssistant(options: {
 
   const stopAll = useCallback(() => {
     isManualStopRef.current = true;
+    speakTokenRef.current += 1;
+    clearWatchdogs();
     try {
       recognitionRef.current?.abort();
     } catch {
       // Ignore
     }
     if (isTtsSupported) {
-      window.speechSynthesis.cancel();
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
     }
     setInterimText('');
     setPhase('idle');
-  }, [isTtsSupported]);
+  }, [clearWatchdogs, isTtsSupported]);
 
   const speak = useCallback(
     (text: string, onDone?: () => void) => {
@@ -214,54 +227,111 @@ export function useVoiceAssistant(options: {
         return;
       }
 
-      window.speechSynthesis.cancel();
+      const myToken = ++speakTokenRef.current;
+      if (speakWatchdogRef.current !== null) {
+        window.clearTimeout(speakWatchdogRef.current);
+        speakWatchdogRef.current = null;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
+
       setPhase('speaking');
 
-      // Split long responses into sentence chunks so iOS Safari TTS never cuts off after ~15s
-      const chunks = clean.match(/[^.!?]+[.!?]*\s*/g)?.filter((c) => c.trim()) ?? [clean];
-      const voice = pickBestSpanishVoice(
-        voicesRef.current.length ? voicesRef.current : window.speechSynthesis.getVoices()
-      );
+      // Small delay after cancel()/rec.onend avoids iOS Safari silent-drop race condition
+      window.setTimeout(() => {
+        if (speakTokenRef.current !== myToken) return;
 
-      let index = 0;
-      const speakNext = () => {
-        if (index >= chunks.length) {
-          setPhase('idle');
-          onDone?.();
-          return;
-        }
-        const utterance = new SpeechSynthesisUtterance(chunks[index].trim());
-        utterance.lang = voice?.lang || 'es-ES';
-        if (voice) utterance.voice = voice;
-        utterance.rate = speechRate;
-        utterance.pitch = 1;
+        const chunks = clean.match(/[^.!?]+[.!?]*\s*/g)?.filter((c) => c.trim()) ?? [clean];
+        const voice = pickBestSpanishVoice(
+          voicesRef.current.length ? voicesRef.current : window.speechSynthesis.getVoices()
+        );
 
-        utterance.onend = () => {
-          index += 1;
-          speakNext();
-        };
-        utterance.onerror = () => {
+        let index = 0;
+        const finishAll = () => {
+          if (speakTokenRef.current !== myToken) return;
+          if (speakWatchdogRef.current !== null) {
+            window.clearTimeout(speakWatchdogRef.current);
+            speakWatchdogRef.current = null;
+          }
           setPhase('idle');
           onDone?.();
         };
 
-        window.speechSynthesis.speak(utterance);
-      };
+        const speakNext = () => {
+          if (speakTokenRef.current !== myToken) return;
+          if (index >= chunks.length) {
+            finishAll();
+            return;
+          }
 
-      speakNext();
+          const chunkText = chunks[index].trim();
+          const utterance = new SpeechSynthesisUtterance(chunkText);
+          utterance.lang = voice?.lang || 'es-ES';
+          if (voice) utterance.voice = voice;
+          utterance.rate = speechRate;
+          utterance.pitch = 1;
+
+          // Safety watchdog in case iOS Safari skips onend event
+          const maxMs = Math.max(4500, Math.min(22000, chunkText.length * 110));
+          if (speakWatchdogRef.current !== null) {
+            window.clearTimeout(speakWatchdogRef.current);
+          }
+          speakWatchdogRef.current = window.setTimeout(() => {
+            if (speakTokenRef.current !== myToken) return;
+            index += 1;
+            speakNext();
+          }, maxMs);
+
+          utterance.onend = () => {
+            if (speakTokenRef.current !== myToken) return;
+            if (speakWatchdogRef.current !== null) {
+              window.clearTimeout(speakWatchdogRef.current);
+              speakWatchdogRef.current = null;
+            }
+            index += 1;
+            speakNext();
+          };
+
+          utterance.onerror = () => {
+            finishAll();
+          };
+
+          try {
+            window.speechSynthesis.speak(utterance);
+          } catch {
+            finishAll();
+          }
+        };
+
+        speakNext();
+      }, 90);
     },
     [isTtsSupported, speechRate]
   );
 
   const startListening = useCallback(() => {
     setErrorMsg(null);
-    unlockAudio();
+    clearWatchdogs();
+
+    // Stop any playing speech FIRST (never call speechSynthesis.speak() before rec.start() on iOS!)
+    speakTokenRef.current += 1;
+    if (isTtsSupported) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
+    }
 
     if (!SpeechCtor) {
       setErrorMsg(
-        'Tu navegador no permite reconocimiento de voz integrado. Usa los botones rápidos de abajo o abre AUREA en Safari / Chrome.'
+        'Este navegador no soporta micrófono directo. Usa los botones rápidos o el campo de dictado de abajo.'
       );
-      setPhase('error');
+      setPhase('idle');
       return;
     }
 
@@ -279,13 +349,36 @@ export function useVoiceAssistant(options: {
 
     finalBufferRef.current = '';
     isManualStopRef.current = false;
+    startedRef.current = false;
     setInterimText('');
+    setPhase('listening');
+
+    // Watchdog: if iOS standalone PWA silently blocks SpeechRecognition without firing onstart
+    startWatchdogRef.current = window.setTimeout(() => {
+      if (!startedRef.current) {
+        try {
+          rec.abort();
+        } catch {
+          // Ignore
+        }
+        setPhase('idle');
+        setErrorMsg(
+          'iOS bloqueó el micrófono directo en modo acceso directo. Usa los botones rápidos, abre AUREA en Safari, o usa el dictado del teclado abajo.'
+        );
+      }
+    }, 2600);
 
     rec.onstart = () => {
+      startedRef.current = true;
+      if (startWatchdogRef.current !== null) {
+        window.clearTimeout(startWatchdogRef.current);
+        startWatchdogRef.current = null;
+      }
       setPhase('listening');
     };
 
     rec.onresult = (event: SpeechRecognitionEventLike) => {
+      startedRef.current = true;
       let interim = '';
       let finalChunk = '';
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
@@ -304,32 +397,40 @@ export function useVoiceAssistant(options: {
     };
 
     rec.onerror = (ev: SpeechRecognitionErrorLike) => {
+      if (startWatchdogRef.current !== null) {
+        window.clearTimeout(startWatchdogRef.current);
+        startWatchdogRef.current = null;
+      }
       if (ev.error === 'aborted') {
         setPhase('idle');
         return;
       }
       if (ev.error === 'no-speech') {
-        setErrorMsg('No te escuché. Toca el micrófono e inténtalo de nuevo.');
+        setErrorMsg('No te escuché. Toca el botón dorado e inténtalo de nuevo.');
         setPhase('idle');
         return;
       }
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         setErrorMsg(
-          'Permiso de micrófono denegado. Actívalo en Ajustes de Safari/iPhone para usar AUREA Voz.'
+          'Permiso de micrófono bloqueado en iOS. Ábrelo en Safari o usa los botones rápidos / dictado de teclado abajo.'
         );
-        setPhase('error');
+        setPhase('idle');
         return;
       }
-      setErrorMsg(`Error de micrófono: ${ev.error}`);
-      setPhase('error');
+      setErrorMsg(`Micrófono no disponible (${ev.error}). Puedes usar los botones rápidos o dictado abajo.`);
+      setPhase('idle');
     };
 
     rec.onend = () => {
+      if (startWatchdogRef.current !== null) {
+        window.clearTimeout(startWatchdogRef.current);
+        startWatchdogRef.current = null;
+      }
       const captured = finalBufferRef.current.trim();
       if (captured) {
         setPhase('thinking');
         onFinalRef.current(captured);
-      } else if (!isManualStopRef.current) {
+      } else {
         setPhase((prev) => (prev === 'listening' ? 'idle' : prev));
       }
     };
@@ -338,24 +439,32 @@ export function useVoiceAssistant(options: {
     try {
       rec.start();
     } catch {
-      setErrorMsg('No se pudo activar el micrófono. Toca de nuevo para reintentar.');
-      setPhase('error');
+      if (startWatchdogRef.current !== null) {
+        window.clearTimeout(startWatchdogRef.current);
+        startWatchdogRef.current = null;
+      }
+      setErrorMsg('No se pudo activar el micrófono. Prueba en Safari o usa los botones de abajo.');
+      setPhase('idle');
     }
-  }, [SpeechCtor, unlockAudio]);
+  }, [SpeechCtor, clearWatchdogs, isTtsSupported]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
+      clearWatchdogs();
       try {
         recognitionRef.current?.abort();
       } catch {
         // Ignore
       }
       if (isTtsSupported) {
-        window.speechSynthesis.cancel();
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // Ignore
+        }
       }
     };
-  }, [isTtsSupported]);
+  }, [clearWatchdogs, isTtsSupported]);
 
   return {
     phase,
@@ -371,6 +480,5 @@ export function useVoiceAssistant(options: {
     stopSpeaking,
     stopAll,
     speak,
-    unlockAudio,
   };
 }
