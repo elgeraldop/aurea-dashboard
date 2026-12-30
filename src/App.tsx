@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Menu,
   Search,
@@ -23,6 +23,7 @@ import { Generador } from './components/Generador';
 import { Configuracion } from './components/Configuracion';
 import { CommandSearch } from './components/CommandSearch';
 import { VoiceAssistantModal } from './components/VoiceAssistantModal';
+import type { AureaAppActions } from './services/aureaTools';
 import type { EmpresaId, ViewId } from './types/aurea';
 
 const EMPRESA_IDS: EmpresaId[] = ['ag', 'mady', 'glace', 'latam', 'conclart', 'wopress', 'ecom'];
@@ -98,6 +99,19 @@ export function App() {
     const ok = await syncNow();
     showToast(ok ? 'Sincronizado con la nube' : 'Guardado localmente (sin conexión)');
   };
+
+  const appActions = useMemo<AureaAppActions>(
+    () => ({
+      onNavigate: handleNavigate,
+      onToggleTask: handleToggleTask,
+      onAddCustomTask: addCustomTask,
+      onDeleteCustomTask: deleteCustomTask,
+      onNoteChange: setNote,
+      onUpdateKpi: setKpiValue,
+      onSyncNow: syncNow,
+    }),
+    [handleNavigate, handleToggleTask, addCustomTask, deleteCustomTask, setNote, setKpiValue, syncNow]
+  );
 
   const isEmpresaView = EMPRESA_IDS.includes(currentView as EmpresaId);
 
@@ -177,11 +191,11 @@ export function App() {
               id="aurea-voice-btn"
               className="voice-trigger-btn"
               onClick={() => setVoiceOpen(true)}
-              title="AUREA Voz · Modo Conducción (comandos por voz)"
-              aria-label="Abrir AUREA Voz"
+              title="Abrir AUREA — Asistente Virtual (voz y texto)"
+              aria-label="Abrir AUREA"
             >
               <Mic size={15} />
-              <span className="voice-trigger-label">Voz</span>
+              <span className="voice-trigger-label">AUREA</span>
             </button>
 
             <button
@@ -249,6 +263,7 @@ export function App() {
           {currentView === 'agente' && (
             <AgenteChat
               state={state}
+              actions={appActions}
               onAddMessage={addChatMessage}
               onClearChat={clearChat}
               onNavigate={handleNavigate}
@@ -308,7 +323,7 @@ export function App() {
           onClick={() => handleNavigate('agente')}
         >
           <Bot size={18} />
-          <span>Agente</span>
+          <span>AUREA</span>
         </button>
         <button
           type="button"
@@ -330,15 +345,12 @@ export function App() {
         onToggleTask={handleToggleTask}
       />
 
-      {/* AUREA Voz · Modo Conducción */}
+      {/* AUREA · Asistente Virtual */}
       <VoiceAssistantModal
         open={voiceOpen}
         onClose={() => setVoiceOpen(false)}
         state={state}
-        onNavigate={handleNavigate}
-        onToggleTask={handleToggleTask}
-        onAddCustomTask={addCustomTask}
-        onNoteChange={setNote}
+        actions={appActions}
         onAddChatMessage={addChatMessage}
       />
 

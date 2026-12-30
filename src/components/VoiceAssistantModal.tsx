@@ -4,72 +4,72 @@ import {
   Mic,
   Square,
   Volume2,
+  VolumeX,
   X,
-  Car,
   Sparkles,
   HelpCircle,
   Loader2,
   Radio,
   Send,
+  CheckCircle2,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { useGemini } from '../hooks/useGemini';
 import { useVoiceAssistant } from '../hooks/useVoiceAssistant';
 import { executeLocalVoiceCommand } from '../services/voiceCommands';
-import type { AureaState, CustomTask, ViewId } from '../types/aurea';
+import { MarkdownRenderer } from './MarkdownRenderer';
+import type { AureaAppActions, ExecutedToolLog } from '../services/aureaTools';
+import type { AureaState } from '../types/aurea';
 
 interface VoiceAssistantModalProps {
   open: boolean;
   onClose: () => void;
   state: AureaState;
-  onNavigate: (view: ViewId) => void;
-  onToggleTask: (taskId: string) => void;
-  onAddCustomTask: (task: Omit<CustomTask, 'id' | 'createdAt'>) => void;
-  onNoteChange: (empresaId: string, note: string) => void;
+  actions: AureaAppActions;
   onAddChatMessage: (role: 'user' | 'assistant', content: string) => void;
 }
 
-const QUICK_VOICE_ACTIONS = [
-  { label: '¿Qué tengo hoy?', command: '¿Qué tengo hoy?' },
-  { label: 'Resumen Holding', command: 'Resumen del holding' },
-  { label: 'Hora Madrid', command: '¿Qué hora es en Madrid?' },
-  {
-    label: 'Foco semanal (IA)',
-    command: 'Dime en máximo 3 frases cuál debe ser mi foco principal esta semana en AUREA.',
-  },
+const QUICK_ACTIONS = [
+  { label: '¿Qué tengo hoy?', command: '¿Qué tareas prioritarias tengo pendientes hoy en AUREA?' },
+  { label: 'Resumen Holding', command: 'Dame un resumen ejecutivo del estado actual del holding AUREA.' },
+  { label: 'Revisar Atlántico Growth', command: 'Revisa qué tengo pendiente en Atlántico Growth y cuál es el siguiente paso.' },
+  { label: 'Foco semanal', command: '¿Cuál debe ser mi foco principal esta semana según el cronograma 2027?' },
 ];
 
 const EXAMPLE_COMMANDS = [
-  '"Abre Atlántico Growth" · "Abre Calendario" · "Abre Kanban"',
-  '"Crea tarea en MADY: llamar a propietario de Chamberí"',
-  '"Anota en GLACE: cotizar distribuidor de agua en Salamanca"',
-  '"Completa la tarea LinkedIn"',
-  '"¿Qué tengo hoy?" · "Resumen del holding" · "Hora en Madrid"',
-  'Cualquier pregunta abierta → responde el Agente AUREA IA en voz alta',
+  '"Crea una tarea urgente en MADY para contactar 5 operadores de coliving"',
+  '"Actualiza el KPI de Atlántico Growth Año 1 a EUR 3,000"',
+  '"Marca como completada la tarea del dominio de Atlántico Growth"',
+  '"Anota en GLACE: cotizar distribuidor de agua en Barrio de Salamanca"',
+  '"Abre Calendario" · "Abre MADY" · "Abre Kanban" · "Sincroniza con la nube"',
+  '"Escríbeme un post de LinkedIn para Atlántico Growth" o cualquier consulta estratégica',
 ];
 
 export function VoiceAssistantModal({
   open,
   onClose,
   state,
-  onNavigate,
-  onToggleTask,
-  onAddCustomTask,
-  onNoteChange,
+  actions,
   onAddChatMessage,
 }: VoiceAssistantModalProps) {
-  const [handsFree, setHandsFree] = useState(false);
+  const [autoListen, setAutoListen] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(true);
   const [showHelp, setShowHelp] = useState(false);
   const [manualInput, setManualInput] = useState('');
   const [lastHeard, setLastHeard] = useState('');
   const [lastReply, setLastReply] = useState(
-    'Toca el botón dorado y dime qué necesitas: consultar pendientes, crear una tarea, dictar una nota o hablar con tu asesor AUREA.'
+    'Hola, soy **AUREA**, tu asistente virtual con control total sobre la app. Pídeme lo que necesites por voz o escrito: gestionar tareas, actualizar KPIs, guardar notas, abrir módulos o diseñar estrategia.'
   );
-  const [actionBadge, setActionBadge] = useState<string | null>(null);
+  const [executedLogs, setExecutedLogs] = useState<ExecutedToolLog[]>([]);
+  const [copiedReply, setCopiedReply] = useState(false);
 
-  const handsFreeRef = useRef(handsFree);
-  handsFreeRef.current = handsFree;
+  const autoListenRef = useRef(autoListen);
+  autoListenRef.current = autoListen;
+  const speakRepliesRef = useRef(speakReplies);
+  speakRepliesRef.current = speakReplies;
 
-  const { sendMessage } = useGemini(state);
+  const { sendMessage, error: geminiError } = useGemini(state, actions);
   const handleCommandRef = useRef<(transcript: string) => Promise<void>>(async () => {});
 
   const voice = useVoiceAssistant({
@@ -79,7 +79,6 @@ export function VoiceAssistantModal({
     },
   });
 
-  // Lock background scroll & support Escape key while overlay is open
   useEffect(() => {
     if (!open) {
       voice.stopAll();
@@ -102,86 +101,109 @@ export function VoiceAssistantModal({
     };
   }, [open]);
 
-  const handleCommand = useCallback(
-    async (transcript: string) => {
-      setLastHeard(transcript);
-      setActionBadge(null);
+  const finishReply = useCallback(
+    (replyText: string, navigated: boolean) => {
+      setLastReply(replyText);
 
-      // 1. Instant local commands
-      const localResult = executeLocalVoiceCommand(transcript, {
-        state,
-        onNavigate,
-        onToggleTask,
-        onAddCustomTask,
-        onNoteChange,
-      });
-
-      if (localResult.handled && localResult.spokenReply) {
-        setActionBadge(localResult.actionBadge ?? 'Acción ejecutada');
-        setLastReply(localResult.spokenReply);
-
-        voice.speak(localResult.spokenReply, () => {
-          if (localResult.navigatedTo) {
-            // Reveal the newly opened module immediately after confirming aloud
+      if (speakRepliesRef.current) {
+        voice.speak(replyText, () => {
+          if (navigated) {
             onClose();
             return;
           }
-          if (handsFreeRef.current && open) {
+          if (autoListenRef.current && open) {
             window.setTimeout(() => {
-              if (handsFreeRef.current) voice.startListening();
-            }, 650);
-          }
-        });
-        return;
-      }
-
-      // 2. Fallback to Agente AUREA IA (Gemini 3) in spoken driving mode
-      if (!state.apiKey.trim()) {
-        const noKeyMsg =
-          'Para preguntas abiertas con IA necesito tu Gemini API key en Configuración. Mientras tanto puedes usar comandos locales como resumen, qué tengo hoy, crear tarea o anotar.';
-        setActionBadge('API Key requerida');
-        setLastReply(noKeyMsg);
-        voice.speak(noKeyMsg);
-        return;
-      }
-
-      voice.setPhase('thinking');
-      setActionBadge(`AUREA IA · ${state.apiModel}`);
-      onAddChatMessage('user', `[Voz] ${transcript}`);
-
-      const voicePrompt = `${transcript}\n\n[MODO VOZ / CONDUCCIÓN: Responde en español hablado natural, máximo 3 a 4 frases breves y directas, sin usar asteriscos, listas largas ni tablas, para ser leído en voz alta mientras conduzco.]`;
-
-      const aiReply = await sendMessage(voicePrompt, {
-        history: state.chatHistory,
-      });
-
-      if (aiReply) {
-        onAddChatMessage('assistant', aiReply);
-        setLastReply(aiReply);
-        voice.speak(aiReply, () => {
-          if (handsFreeRef.current && open) {
-            window.setTimeout(() => {
-              if (handsFreeRef.current) voice.startListening();
+              if (autoListenRef.current) voice.startListening();
             }, 650);
           }
         });
       } else {
-        const failMsg = 'No pude obtener respuesta del agente IA en este momento. Inténtalo de nuevo.';
-        setLastReply(failMsg);
-        voice.speak(failMsg);
+        voice.setPhase('idle');
+        if (navigated) {
+          window.setTimeout(() => onClose(), 800);
+        }
       }
     },
-    [
-      state,
-      onNavigate,
-      onToggleTask,
-      onAddCustomTask,
-      onNoteChange,
-      onAddChatMessage,
-      sendMessage,
-      voice,
-      open,
-    ]
+    [voice, onClose, open]
+  );
+
+  const handleCommand = useCallback(
+    async (transcript: string) => {
+      setLastHeard(transcript);
+      setExecutedLogs([]);
+
+      // When Gemini API key is configured, let AUREA (Gemini 3 + Full Function Calling) handle EVERYTHING naturally
+      if (state.apiKey.trim()) {
+        voice.setPhase('thinking');
+        onAddChatMessage('user', transcript);
+
+        let didNavigate = false;
+        const stepLogs: ExecutedToolLog[] = [];
+
+        const aiReply = await sendMessage(transcript, {
+          history: state.chatHistory,
+          enableTools: true,
+          spokenMode: speakRepliesRef.current,
+          onToolExecuted: (log) => {
+            stepLogs.push(log);
+            setExecutedLogs([...stepLogs]);
+            if (log.name === 'navigate_to_view') {
+              didNavigate = true;
+            }
+          },
+        });
+
+        if (aiReply) {
+          onAddChatMessage('assistant', aiReply);
+          finishReply(aiReply, didNavigate);
+          return;
+        }
+
+        // If Gemini errored, fall back to local instant commands if applicable
+        const fallbackLocal = executeLocalVoiceCommand(transcript, {
+          state,
+          onNavigate: actions.onNavigate,
+          onToggleTask: actions.onToggleTask,
+          onAddCustomTask: actions.onAddCustomTask,
+          onNoteChange: actions.onNoteChange,
+        });
+        if (fallbackLocal.handled && fallbackLocal.spokenReply) {
+          if (fallbackLocal.actionBadge) {
+            setExecutedLogs([{ name: 'local', summary: fallbackLocal.actionBadge }]);
+          }
+          finishReply(fallbackLocal.spokenReply, Boolean(fallbackLocal.navigatedTo));
+          return;
+        }
+
+        const errText =
+          geminiError ||
+          'No pude conectar con Gemini en este momento. Verifica tu API key y el modelo en Configuración.';
+        finishReply(errText, false);
+        return;
+      }
+
+      // Offline / No API Key mode: execute local commands natively
+      const localResult = executeLocalVoiceCommand(transcript, {
+        state,
+        onNavigate: actions.onNavigate,
+        onToggleTask: actions.onToggleTask,
+        onAddCustomTask: actions.onAddCustomTask,
+        onNoteChange: actions.onNoteChange,
+      });
+
+      if (localResult.handled && localResult.spokenReply) {
+        if (localResult.actionBadge) {
+          setExecutedLogs([{ name: 'local', summary: localResult.actionBadge }]);
+        }
+        finishReply(localResult.spokenReply, Boolean(localResult.navigatedTo));
+        return;
+      }
+
+      const noKeyMsg =
+        'Para activar mi inteligencia completa y ejecutar cualquier orden natural, guarda tu Gemini API key (`AQ.`) en **Configuración**. Sin clave puedo ejecutar comandos directos como abrir módulos, crear tareas, anotar o darte el resumen del holding.';
+      finishReply(noKeyMsg, false);
+    },
+    [state, actions, onAddChatMessage, sendMessage, finishReply, voice, geminiError]
   );
 
   handleCommandRef.current = handleCommand;
@@ -224,23 +246,19 @@ export function VoiceAssistantModal({
 
   const phaseTitle =
     voice.phase === 'listening'
-      ? 'Escuchando...'
+      ? 'AUREA te escucha...'
       : voice.phase === 'thinking'
-        ? 'Consultando a AUREA...'
+        ? 'AUREA está ejecutando...'
         : voice.phase === 'speaking'
-          ? 'Hablando · toca para detener'
-          : 'Toca para hablar';
-
-  const cycleRate = () => {
-    voice.setSpeechRate((prev) => (prev < 1 ? 1.05 : prev < 1.2 ? 1.25 : 0.92));
-  };
+          ? 'AUREA hablando · toca para silenciar'
+          : 'Toca para hablar con AUREA';
 
   return createPortal(
     <div
       className="voice-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="AUREA Voz — Modo Conducción"
+      aria-label="AUREA — Asistente Virtual"
     >
       {/* Top Bar */}
       <div className="voice-topbar">
@@ -253,20 +271,20 @@ export function VoiceAssistantModal({
             height={34}
           />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: '0.03em', lineHeight: 1.15 }}>
-              AUREA Voz
+            <div style={{ fontSize: 15.5, fontWeight: 800, letterSpacing: '0.05em', lineHeight: 1.15 }}>
+              AUREA
             </div>
             <div
               style={{
                 fontSize: 11,
-                color: 'var(--gold-bright)',
+                color: state.apiKey.trim() ? '#6ee7b7' : 'var(--gold-bright)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
               }}
             >
-              <Car size={12} />
-              Conducción
+              <Sparkles size={11} />
+              {state.apiKey.trim() ? `IA activa · ${state.apiModel}` : 'Modo local (sin API key)'}
             </div>
           </div>
         </div>
@@ -274,23 +292,26 @@ export function VoiceAssistantModal({
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           <button
             type="button"
-            className={`btn btn-sm ${handsFree ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setHandsFree((h) => !h)}
-            title="Volver a escuchar automáticamente tras cada respuesta"
-            style={{ minHeight: 36, padding: '0 10px' }}
+            className={`btn btn-sm ${speakReplies ? 'btn-secondary' : 'btn-ghost'}`}
+            onClick={() => {
+              if (speakReplies) voice.stopSpeaking();
+              setSpeakReplies((s) => !s);
+            }}
+            title={speakReplies ? 'Silenciar respuestas habladas' : 'Activar respuestas habladas'}
+            style={{ minHeight: 36, padding: '0 9px' }}
           >
-            <Radio size={13} />
-            {handsFree ? 'Auto ON' : 'Manual'}
+            {speakReplies ? <Volume2 size={14} color="var(--gold-bright)" /> : <VolumeX size={14} />}
           </button>
 
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={cycleRate}
-            title="Velocidad de voz"
-            style={{ fontFamily: 'var(--font-mono)', minHeight: 36, padding: '0 9px' }}
+            className={`btn btn-sm ${autoListen ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setAutoListen((h) => !h)}
+            title="Seguir escuchando automáticamente tras cada respuesta"
+            style={{ minHeight: 36, padding: '0 10px' }}
           >
-            {voice.speechRate.toFixed(2).replace(/\.00$/, '')}x
+            <Radio size={13} />
+            {autoListen ? 'Continuo' : 'Manual'}
           </button>
 
           <button
@@ -305,7 +326,7 @@ export function VoiceAssistantModal({
               color: '#fff',
             }}
             onClick={handleClose}
-            aria-label="Cerrar AUREA Voz"
+            aria-label="Cerrar AUREA"
           >
             <X size={20} />
           </button>
@@ -314,14 +335,19 @@ export function VoiceAssistantModal({
 
       {/* Main Center Stage */}
       <div className="voice-stage">
-        {actionBadge && (
-          <div className="tag tag-gold" style={{ fontSize: 12, padding: '4px 12px' }}>
-            <Sparkles size={12} />
-            {actionBadge}
+        {/* Executed Actions Chips */}
+        {executedLogs.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
+            {executedLogs.map((log, i) => (
+              <span key={i} className="tag tag-emerald" style={{ fontSize: 12, padding: '4px 10px' }}>
+                <CheckCircle2 size={12} />
+                {log.summary}
+              </span>
+            ))}
           </div>
         )}
 
-        {/* Giant Central Voice Orb */}
+        {/* Central Voice Orb */}
         <button
           type="button"
           id="aurea-voice-orb"
@@ -346,10 +372,12 @@ export function VoiceAssistantModal({
 
         <div className="voice-phase-label">{phaseTitle}</div>
 
-        {/* Live transcript or last conversation */}
-        <div className="voice-transcript-box">
+        {/* Live transcript or conversation output */}
+        <div className="voice-transcript-box" style={{ textAlign: 'left' }}>
           {voice.phase === 'listening' && voice.interimText ? (
-            <p className="voice-live-text">“{voice.interimText}”</p>
+            <p className="voice-live-text" style={{ textAlign: 'center' }}>
+              “{voice.interimText}”
+            </p>
           ) : (
             <>
               {lastHeard && (
@@ -357,7 +385,24 @@ export function VoiceAssistantModal({
                   <span>Tú:</span> “{lastHeard}”
                 </p>
               )}
-              <p className="voice-reply-line">{lastReply}</p>
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                <div className="voice-reply-line" style={{ flex: 1 }}>
+                  <MarkdownRenderer content={lastReply} />
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  style={{ width: 28, height: 28 }}
+                  onClick={() => {
+                    navigator.clipboard.writeText(lastReply);
+                    setCopiedReply(true);
+                    window.setTimeout(() => setCopiedReply(false), 1600);
+                  }}
+                  title="Copiar respuesta"
+                >
+                  {copiedReply ? <Check size={13} color="var(--emerald)" /> : <Copy size={13} />}
+                </button>
+              </div>
             </>
           )}
 
@@ -365,10 +410,10 @@ export function VoiceAssistantModal({
         </div>
       </div>
 
-      {/* Bottom Driving-Friendly Controls + Keyboard Dictation Fallback */}
+      {/* Bottom Controls + Direct Command Input */}
       <div className="voice-footer">
         <div className="voice-shortcuts-grid">
-          {QUICK_VOICE_ACTIONS.map((item) => (
+          {QUICK_ACTIONS.map((item) => (
             <button
               key={item.label}
               type="button"
@@ -380,7 +425,6 @@ export function VoiceAssistantModal({
           ))}
         </div>
 
-        {/* Fallback input: works with iPhone's native keyboard dictation mic even if iOS blocks PWA Web Speech */}
         <form
           onSubmit={handleManualSubmit}
           style={{ display: 'flex', gap: 8, marginTop: 10, width: '100%' }}
@@ -389,7 +433,7 @@ export function VoiceAssistantModal({
             type="text"
             className="input"
             style={{ flex: 1, minWidth: 0, background: '#111622' }}
-            placeholder="O dicta con el micrófono del teclado..."
+            placeholder="Pídele cualquier cosa a AUREA por texto o dictado..."
             value={manualInput}
             onChange={(e) => setManualInput(e.target.value)}
           />
@@ -398,7 +442,7 @@ export function VoiceAssistantModal({
             className="btn btn-primary"
             style={{ padding: '0 14px', flexShrink: 0 }}
             disabled={!manualInput.trim()}
-            aria-label="Enviar comando"
+            aria-label="Enviar orden a AUREA"
           >
             <Send size={15} />
           </button>
@@ -412,14 +456,10 @@ export function VoiceAssistantModal({
             onClick={() => setShowHelp((p) => !p)}
           >
             <HelpCircle size={14} />
-            {showHelp ? 'Ocultar comandos' : 'Comandos de voz'}
+            {showHelp ? 'Ocultar ejemplos' : 'Qué puede hacer AUREA'}
           </button>
 
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={handleClose}
-          >
+          <button type="button" className="btn btn-secondary btn-sm" onClick={handleClose}>
             Salir
           </button>
         </div>

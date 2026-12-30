@@ -1,9 +1,15 @@
 import { useCallback, useState } from 'react';
 import { EMPRESAS, HOLDING_KPIS } from '../data/empresas';
 import { getAureaDateContext } from '../data/dates';
+import {
+  AUREA_GEMINI_TOOLS,
+  executeAureaToolCall,
+  type AureaAppActions,
+  type ExecutedToolLog,
+} from '../services/aureaTools';
 import type { AureaState, ChatMessage } from '../types/aurea';
 
-function buildDynamicSystemPrompt(state: AureaState): string {
+function buildDynamicSystemPrompt(state: AureaState, spokenMode: boolean): string {
   const dateCtx = getAureaDateContext();
 
   const empresaStats = EMPRESAS.map((emp) => {
@@ -15,32 +21,46 @@ function buildDynamicSystemPrompt(state: AureaState): string {
       customTasks.filter((t) => state.tasksCompleted.includes(t.id)).length;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const note = state.notes[emp.id]?.trim();
-    return `- ${emp.nombre} (${emp.id}): ${done}/${total} tareas (${pct}%). ${emp.tagline}. Meta M3: ${emp.m3}, Meta M6: ${emp.m6}.${note ? ` Notas actuales: "${note.slice(0, 140)}"` : ''}`;
+    return `- ${emp.nombre} (id="${emp.id}"): ${done}/${total} tareas (${pct}%). ${emp.tagline}. Meta M3: ${emp.m3}, Meta M6: ${emp.m6}.${note ? ` Notas actuales: "${note.slice(0, 140)}"` : ''}`;
   }).join('\n');
 
   const kpiSummary = HOLDING_KPIS.map((k) => {
     const val = state.kpiValues[`holding:${k.id}`] || state.kpiValues[k.id] || k.current;
-    return `- ${k.label}: Actual ${val} / Meta ${k.target}`;
+    return `- ${k.label} (id="${k.id}"): Actual ${val} / Meta ${k.target}`;
   }).join('\n');
 
   const urgentPending = EMPRESAS.flatMap((emp) =>
     emp.fases.flatMap((f) =>
       f.tasks
         .filter((t) => (t.urgent || t.hoy) && !state.tasksCompleted.includes(t.id))
-        .map((t) => `- [${emp.nombre} · ${f.period}] ${t.text}`)
+        .map((t) => `- [${emp.nombre} · ${f.period} · id=${t.id}] ${t.text}`)
     )
   )
-    .slice(0, 12)
+    .slice(0, 14)
     .join('\n');
 
-  return `Eres el Agente AUREA, el asesor estratégico personal exclusivo de Geraldo Meneses para su holding de 7 empresas (AUREA Enterprises).
+  return `Eres AUREA, el asistente virtual ejecutivo personal de Geraldo Meneses con acceso completo al control y operación de toda la web app AUREA Digital Office (holding de 7 empresas).
+
+CAPACIDADES REALES EN LA APP:
+Tienes herramientas integradas para ejecutar acciones reales directamente en la aplicación cuando el usuario te lo pida:
+- Abrir cualquier vista o empresa (navigate_to_view)
+- Crear tareas personalizadas (create_task)
+- Marcar tareas como completadas o revertirlas a pendiente (set_task_status)
+- Eliminar tareas personalizadas (delete_custom_task)
+- Guardar o actualizar notas de cualquier empresa (save_company_note)
+- Actualizar KPIs del holding o de cualquier empresa (update_kpi)
+- Consultar detalles completos, guías paso a paso y tareas de cualquier empresa (get_company_details)
+- Ejecutar sincronización en la nube (sync_cloud)
+
+REGLA DE EJECUCIÓN:
+Cuando Geraldo te pida hacer una acción (abrir una sección, crear o completar una tarea, anotar algo, actualizar un KPI, consultar detalles de una empresa), EJECUTA la herramienta directamente y confirma con claridad qué hiciste. Nunca digas que "no tienes acceso a la app": sí tienes acceso total mediante tus herramientas.
 
 FECHAS Y CONTEXTO REAL ACTUAL:
 - Fecha actual: ${dateCtx.formattedToday}
 - Arranque oficial del plan 2027: Lunes 11 de enero de 2027 (reactivación del comercio global)
 - Estado actual del cronograma: ${dateCtx.phaseLabel} (${dateCtx.isPreLaunch ? `Faltan ${dateCtx.daysToStart} días para el 11 de enero` : `Semana ${dateCtx.currentWeek}`})
-- Viaje Exploratorio Madrid (mitad de año): 15–24 de junio de 2027 (faltan ${dateCtx.daysToMadridJune} días) — con 5 meses de tracción activa, Ley 14/2013 y scouting B2B antes del verano europeo
-- Misión de Cierre Madrid (fin de año): 15–24 de diciembre de 2027 (faltan ${dateCtx.daysToMadridDec} días) — cierres presenciales de alto ticket y contratos 2028
+- Viaje Exploratorio Madrid (mitad de año): 15–24 de junio de 2027 (faltan ${dateCtx.daysToMadridJune} días)
+- Misión de Cierre Madrid (fin de año): 15–24 de diciembre de 2027 (faltan ${dateCtx.daysToMadridDec} días)
 - Foco activo: ${dateCtx.activeFocusSummary}
 
 EMPRESAS DEL HOLDING Y PROGRESO REAL:
@@ -49,7 +69,7 @@ ${empresaStats}
 KPIs DEL HOLDING:
 ${kpiSummary}
 
-TAREAS URGENTES PENDIENTES (top 12):
+TAREAS PRIORITARIAS PENDIENTES (top 14):
 ${urgentPending || 'Todas las tareas urgentes están completadas.'}
 
 REGLAS DE ORO DE AUREA:
@@ -59,10 +79,42 @@ REGLAS DE ORO DE AUREA:
 4. Presencial = ticket 2-3x mayor. Doble viaje Madrid 2027: Exploratorio (15–24 Jun) + Cierre (15–24 Dic).
 5. Cada post de LinkedIn es un prospecto que te encuentra solo.
 
-Responde siempre en español claro y directo, sin relleno. Usa Markdown (negritas, listas, encabezados cortos) para estructurar respuestas accionables como un socio estratégico que conoce cada número y tarea del holding.`;
+ESTILO DE RESPUESTA:
+Responde siempre en español natural, inteligente, ejecutivo y directo, sin relleno ni asumir que el usuario está manejando.${
+    spokenMode
+      ? ' Como tu respuesta se reproducirá también en audio, sé claro y fluido, evitando tablas complejas o símbolos innecesarios.'
+      : ' Usa Markdown limpio (negritas, listas, subtítulos) cuando ayude a la lectura.'
+  }`;
 }
 
-export function useGemini(state: AureaState) {
+interface GeminiPart {
+  text?: string;
+  thought?: boolean;
+  thoughtSignature?: string;
+  functionCall?: {
+    name: string;
+    args?: Record<string, unknown>;
+  };
+  functionResponse?: {
+    name: string;
+    response: Record<string, unknown>;
+  };
+}
+
+interface GeminiContent {
+  role: 'user' | 'model';
+  parts: GeminiPart[];
+}
+
+function extractVisibleText(parts: GeminiPart[] | undefined): string {
+  if (!parts) return '';
+  return parts
+    .filter((p) => typeof p.text === 'string' && !p.thought)
+    .map((p) => p.text)
+    .join('');
+}
+
+export function useGemini(state: AureaState, appActions?: AureaAppActions) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,6 +124,9 @@ export function useGemini(state: AureaState) {
       options?: {
         history?: ChatMessage[];
         onChunk?: (chunkText: string) => void;
+        onToolExecuted?: (log: ExecutedToolLog) => void;
+        enableTools?: boolean;
+        spokenMode?: boolean;
       }
     ): Promise<string> => {
       const apiKey = state.apiKey.trim();
@@ -85,21 +140,19 @@ export function useGemini(state: AureaState) {
 
       try {
         const model = state.apiModel || 'gemini-3.5-flash-lite';
-        const useStream = Boolean(options?.onChunk);
-        const endpoint = useStream
-          ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`
-          : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        const useTools = Boolean(options?.enableTools && appActions);
+        const useStream = Boolean(options?.onChunk) && !useTools;
 
-        // Build valid alternating turn history starting with a user turn (skip leading welcome assistant message)
+        // Build alternating turn history starting with a user message
         const rawHistory = (options?.history ?? []).slice(-14);
         const firstUserIdx = rawHistory.findIndex((m) => m.role === 'user');
         const trimmedHistory = firstUserIdx >= 0 ? rawHistory.slice(firstUserIdx) : [];
 
-        const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+        const contents: GeminiContent[] = [];
         for (const msg of trimmedHistory) {
           const role = msg.role === 'assistant' ? 'model' : 'user';
           const last = contents[contents.length - 1];
-          if (last && last.role === role) {
+          if (last && last.role === role && last.parts[0]?.text) {
             last.parts[0].text += `\n\n${msg.content}`;
           } else {
             contents.push({ role, parts: [{ text: msg.content }] });
@@ -107,11 +160,88 @@ export function useGemini(state: AureaState) {
         }
 
         const lastTurn = contents[contents.length - 1];
-        if (lastTurn && lastTurn.role === 'user') {
+        if (lastTurn && lastTurn.role === 'user' && lastTurn.parts[0]?.text) {
           lastTurn.parts[0].text += `\n\n${prompt}`;
         } else {
           contents.push({ role: 'user', parts: [{ text: prompt }] });
         }
+
+        const systemInstruction = {
+          parts: [{ text: buildDynamicSystemPrompt(state, Boolean(options?.spokenMode)) }],
+        };
+
+        // AGENT TOOL-CALLING LOOP (up to 4 tool steps per request)
+        if (useTools && appActions) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+          const workingContents: GeminiContent[] = [...contents];
+
+          for (let step = 0; step < 4; step += 1) {
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
+              body: JSON.stringify({
+                contents: workingContents,
+                systemInstruction,
+                tools: AUREA_GEMINI_TOOLS,
+              }),
+            });
+
+            if (!response.ok) {
+              const errJson = (await response.json().catch(() => ({}))) as {
+                error?: { message?: string };
+              };
+              throw new Error(
+                errJson.error?.message || `Error ${response.status}: ${response.statusText}`
+              );
+            }
+
+            const data = (await response.json()) as {
+              candidates?: Array<{ content?: GeminiContent }>;
+            };
+            const modelContent = data.candidates?.[0]?.content;
+            const parts = modelContent?.parts ?? [];
+            const functionCalls = parts.filter((p) => p.functionCall);
+
+            if (functionCalls.length === 0) {
+              const finalText = extractVisibleText(parts) || 'Listo.';
+              setIsLoading(false);
+              return finalText;
+            }
+
+            // Preserve exact verbatim modelContent (including thoughtSignature for Gemini 3)
+            workingContents.push(modelContent ?? { role: 'model', parts });
+
+            const responseParts: GeminiPart[] = functionCalls.map((fcPart) => {
+              const fc = fcPart.functionCall!;
+              const { result, log } = executeAureaToolCall(
+                fc.name,
+                fc.args ?? {},
+                state,
+                appActions
+              );
+              options?.onToolExecuted?.(log);
+              return {
+                functionResponse: {
+                  name: fc.name,
+                  response: result,
+                },
+              };
+            });
+
+            workingContents.push({ role: 'user', parts: responseParts });
+          }
+
+          setIsLoading(false);
+          return 'Acciones completadas en AUREA Digital Office.';
+        }
+
+        // STANDARD / STREAMING MODE (for Generador & streaming chat)
+        const endpoint = useStream
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
         const response = await fetch(endpoint, {
           method: 'POST',
@@ -121,9 +251,7 @@ export function useGemini(state: AureaState) {
           },
           body: JSON.stringify({
             contents,
-            systemInstruction: {
-              parts: [{ text: buildDynamicSystemPrompt(state) }],
-            },
+            systemInstruction,
           }),
         });
 
@@ -131,20 +259,10 @@ export function useGemini(state: AureaState) {
           const errJson = (await response.json().catch(() => ({}))) as {
             error?: { message?: string };
           };
-          throw new Error(errJson.error?.message || `Error ${response.status}: ${response.statusText}`);
+          throw new Error(
+            errJson.error?.message || `Error ${response.status}: ${response.statusText}`
+          );
         }
-
-        const extractVisibleText = (payload: {
-          candidates?: Array<{
-            content?: { parts?: Array<{ text?: string; thought?: boolean }> };
-          }>;
-        }): string => {
-          const parts = payload.candidates?.[0]?.content?.parts ?? [];
-          return parts
-            .filter((p) => typeof p.text === 'string' && !p.thought)
-            .map((p) => p.text)
-            .join('');
-        };
 
         if (useStream && options?.onChunk) {
           const reader = response.body?.getReader();
@@ -169,14 +287,16 @@ export function useGemini(state: AureaState) {
               if (!jsonStr || jsonStr === '[DONE]') continue;
 
               try {
-                const parsed = JSON.parse(jsonStr);
-                const chunk = extractVisibleText(parsed);
+                const parsed = JSON.parse(jsonStr) as {
+                  candidates?: Array<{ content?: { parts?: GeminiPart[] } }>;
+                };
+                const chunk = extractVisibleText(parsed.candidates?.[0]?.content?.parts);
                 if (chunk) {
                   fullText += chunk;
                   options.onChunk(chunk);
                 }
               } catch {
-                // Ignore partial/keepalive SSE frames
+                // Ignore partial SSE frames
               }
             }
           }
@@ -185,8 +305,10 @@ export function useGemini(state: AureaState) {
           return fullText;
         }
 
-        const data = await response.json();
-        const text = extractVisibleText(data);
+        const data = (await response.json()) as {
+          candidates?: Array<{ content?: { parts?: GeminiPart[] } }>;
+        };
+        const text = extractVisibleText(data.candidates?.[0]?.content?.parts);
         setIsLoading(false);
         return text;
       } catch (err) {
@@ -196,7 +318,7 @@ export function useGemini(state: AureaState) {
         return '';
       }
     },
-    [state]
+    [state, appActions]
   );
 
   return { sendMessage, isLoading, error, clearError: () => setError(null) };

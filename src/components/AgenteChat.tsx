@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { Send, Trash2, Copy, Check, Bot, AlertCircle, Settings } from 'lucide-react';
+import { Send, Trash2, Copy, Check, Bot, AlertCircle, Settings, CheckCircle2 } from 'lucide-react';
 import { QUICK_PROMPTS } from '../data/templates';
 import { useGemini } from '../hooks/useGemini';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import type { AureaAppActions, ExecutedToolLog } from '../services/aureaTools';
 import type { AureaState, ViewId } from '../types/aurea';
 
 interface AgenteChatProps {
   state: AureaState;
+  actions: AureaAppActions;
   onAddMessage: (role: 'user' | 'assistant', content: string) => void;
   onClearChat: () => void;
   onNavigate: (view: ViewId) => void;
 }
 
-export function AgenteChat({ state, onAddMessage, onClearChat, onNavigate }: AgenteChatProps) {
+export function AgenteChat({ state, actions, onAddMessage, onClearChat, onNavigate }: AgenteChatProps) {
   const [input, setInput] = useState('');
-  const [streamingText, setStreamingText] = useState('');
+  const [recentTools, setRecentTools] = useState<ExecutedToolLog[]>([]);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const { sendMessage, isLoading, error } = useGemini(state);
+  const { sendMessage, isLoading, error } = useGemini(state, actions);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [state.chatHistory, streamingText]);
+  }, [state.chatHistory, recentTools, isLoading]);
 
   const handleSend = async (customPrompt?: string) => {
     const text = (customPrompt ?? input).trim();
@@ -30,17 +32,19 @@ export function AgenteChat({ state, onAddMessage, onClearChat, onNavigate }: Age
 
     const historyBefore = state.chatHistory;
     setInput('');
+    setRecentTools([]);
     onAddMessage('user', text);
-    setStreamingText('');
 
+    const logs: ExecutedToolLog[] = [];
     const reply = await sendMessage(text, {
       history: historyBefore,
-      onChunk: (chunk) => {
-        setStreamingText((prev) => prev + chunk);
+      enableTools: true,
+      onToolExecuted: (log) => {
+        logs.push(log);
+        setRecentTools([...logs]);
       },
     });
 
-    setStreamingText('');
     if (reply) {
       onAddMessage('assistant', reply);
     }
@@ -58,10 +62,10 @@ export function AgenteChat({ state, onAddMessage, onClearChat, onNavigate }: Age
         <div>
           <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Bot size={22} color="var(--gold-bright)" />
-            Agente AUREA IA
+            AUREA · Asistente Ejecutivo
           </h1>
           <p className="page-subtitle">
-            Con memoria conversacional, progreso real del holding y cronograma desde el 11 Ene 2027 · Modelo:{' '}
+            Control total sobre tareas, KPIs, notas, vistas y estrategia · Modelo:{' '}
             <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--gold-bright)' }}>{state.apiModel}</code>
           </p>
         </div>
@@ -154,12 +158,22 @@ export function AgenteChat({ state, onAddMessage, onClearChat, onNavigate }: Age
           </div>
         ))}
 
-        {streamingText && (
+        {recentTools.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {recentTools.map((t, i) => (
+              <span key={i} className="tag tag-emerald">
+                <CheckCircle2 size={12} />
+                {t.summary}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {isLoading && (
           <div className="chat-bubble assistant">
-            <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--gold-bright)', marginBottom: 6 }}>
-              Agente AUREA · escribiendo...
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--gold-bright)' }}>
+              AUREA está analizando y ejecutando...
             </div>
-            <MarkdownRenderer content={streamingText} />
           </div>
         )}
 
