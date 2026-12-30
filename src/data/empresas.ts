@@ -20,13 +20,13 @@ export const HOLDING_KPIS: HoldingKpi[] = [
     "color": "#3B82F6"
   },
   {
-    "id": "efic",
-    "label": "Eficiencia IA Producción",
-    "current": "--",
-    "target": "< 120 min",
-    "targetNumeric": 120,
-    "unit": "min",
-    "color": "#10B981"
+    "id": "ecom",
+    "label": "E-Commerce & IA Cashflow",
+    "current": "$0",
+    "target": "$5,000/mes",
+    "targetNumeric": 5000,
+    "unit": "USD",
+    "color": "#06B6D4"
   },
   {
     "id": "mady",
@@ -2081,105 +2081,126 @@ export const EMPRESAS: Empresa[] = [
     "id": "ecom",
     "nombre": "E-Commerce & IA",
     "color": "#06B6D4",
-    "tag": "Tres motores de ingreso",
-    "tagline": "Dropshipping + Kit IA para PYMEs + Consultoria IA - Ingresos diversificados",
-    "capital": "$130",
-    "m3": "$600/mes",
-    "m6": "$1,200/mes",
+    "tag": "Motor de Liquidez & Independencia Financiera",
+    "tagline": "Dropshipping 5 Mercados (CO · PA · PY · SV · USA) + Activos Digitales IA + Automatización Comercial",
+    "capital": "$200–$350",
+    "m3": "$2,000/mes neto",
+    "m6": "$5,000/mes neto",
+    "meta1": "$36,000/año",
     "kpis": [
       {
-        "label": "Nicho dropshipping",
-        "value": "Mascotas premium",
-        "description": "Margen 25-40%"
+        "label": "Ingreso Neto Mensual",
+        "value": "$0",
+        "description": "Meta M3: $2,000 · M6: $5,000/mes"
       },
       {
-        "label": "Kit IA PYMEs",
-        "value": "$29-49",
-        "description": "Precio producto digital"
+        "label": "Mercados Activos",
+        "value": "0 / 5",
+        "description": "CO · PA · PY · SV · USA (3 Olas)"
       },
       {
-        "label": "Consultoria IA",
-        "value": "$150-500/hora",
-        "description": "Tarifa por hora"
+        "label": "ROAS / Entrega COD",
+        "value": "--",
+        "description": "Meta: ROAS ≥ 2.5x · Entrega ≥ 75%"
       },
       {
-        "label": "Meta Mes 6",
-        "value": "$1,200/mes",
-        "description": "Ingreso combinado 3 ejes"
+        "label": "Margen Neto Unitario",
+        "value": "--",
+        "description": "Regla CFO 3x–4x · Neto 22%–32%"
       }
     ],
     "goals": [
       {
-        "text": "Tienda dropshipping activa con 10 productos antes del 15 de marzo 2027"
+        "text": "Ola 1 (Ene 11 – Feb 7): Activar Dropshipping COD en Colombia y Panamá vía Dropi con 1–2 productos ganadores y primeras entregas cobradas en USD/USDT."
       },
       {
-        "text": "Kit IA para PYMEs publicado en Hotmart antes del 15 de marzo 2027"
+        "text": "Ola 2 (Feb 8 – Mar 31): Expandir ganadores validados a Paraguay (Dropi PY COD) y El Salvador (economía 100% USD) alcanzando $1,200–$2,000/mes neto."
       },
       {
-        "text": "1er cliente de consultoria IA cerrado antes de abril 2027"
+        "text": "Ola 3 (Abr 1 – Jun 30): Financiar LLC USA + Mercury/Stripe con utilidades de Olas 1–2 y escalar EE.UU. con bodegas locales (envío 2–5 días, cero arancel China) rumbo a $5,000/mes."
       },
       {
-        "text": "Explorar Amazon FBA desde Espana en el segundo semestre 2027"
+        "text": "Eje IA (Margen 90%): Lanzar Kit IA Comercial & E-Commerce ($29–$49 en Hotmart/Whop) y cerrar 2–3 implementaciones de Bots WhatsApp COD ($300–$800) para inyectar capital a Ads."
+      },
+      {
+        "text": "Tesorería 50/30/20: 50% reinversión Ads/LLC, 30% independencia financiera personal de Geraldo y 20% reserva Holding AUREA (Madrid Jun & Dic)."
       }
     ],
     "tips": [
       {
-        "text": "Nicho > Producto. Mascotas premium tiene demanda alta y margen real."
+        "text": "Adiós mascotas y motos: concéntrate en 3 nichos de alto margen (3.5x–4x) y dolor/deseo inmediato: (1) Estética Facial/Capilar Tech sin líquidos, (2) Alivio del Dolor & Descanso, (3) Smart Home Compacto."
       },
       {
-        "text": "El Kit IA se vende mientras duermes. Es el activo mas escalable de los tres ejes."
+        "text": "Regla CFO 3x–4x obligatoria: Costo producto + flete ≤ 28–30% del PVP; CPA objetivo ≤ 25% PVP; Margen neto real objetivo 22%–32% tras devoluciones."
       },
       {
-        "text": "La consultoria IA cierra rapido si el pitch es un caso de uso, no una lista de servicios."
+        "text": "En COD (CO, PA, PY) el dinero se gana confirmando el pedido por WhatsApp en menos de 5 minutos: sube la tasa de entrega por encima del 75% y añade un upsell de $12–$19."
+      },
+      {
+        "text": "Método Creative-First + Bundles 1x/2x/3x: testea 5 hooks visuales en 3 segundos por producto y ofrece Pack 2x (-25% + envío gratis) para subir el ticket promedio (AOV) +30%."
+      },
+      {
+        "text": "Disciplina Kill/Scale sin apego emocional: mata un anuncio si gasta 1x PVP sin ventas o CTR < 1.2%; escala +25% cada 48h solo con ROAS ≥ 2.5x o CPA ≤ 22% y entrega ≥ 75%."
       }
     ],
     "fases": [
       {
         "id": "ecom-f1",
-        "title": "Semana 1-2: Validación y Setup",
+        "title": "Ola 1 · Sem 1–2: Setup 5 Mercados, 3 Nichos & Pasarelas",
         "period": "Ene 11–24",
+        "urgent": true,
         "tasks": [
           {
             "id": "ecom1",
-            "text": "Definir nicho dropshipping: mascotas premium",
-            "notes": "Validar demanda con Google Trends y TikTok.",
+            "text": "Seleccionar 3 productos ganadores (1 por nicho: Estética Tech, Alivio/Descanso, Smart Home)",
+            "notes": "Aplicar filtro CFO Regla 3x–4x: costo + flete ≤ 28–30% PVP, ticket $35–$69, efecto visual wow en 3 segundos, sin líquidos ni trámites FDA.",
+            "urgent": true,
+            "hoy": true,
             "completed": false,
+            "guide": "ecom-g1",
             "empresaId": "ecom",
             "faseId": "ecom-f1",
             "dueDateLabel": "Ene 11–24"
           },
           {
             "id": "ecom2",
-            "text": "Contactar 3 proveedores dropshipping (AliExpress/CJ)",
-            "notes": "Evaluar tiempos de envio y calidad para nicho mascotas.",
+            "text": "Activar cuentas Dropi Colombia y Dropi Panamá + flujo de retiro a USDT/USD desde Venezuela",
+            "notes": "Verificar bodegas top (>90% despacho en 24h) en Dropi CO/PA y configurar billetera de salida (USDT/Binance P2P/Payoneer/Zinli/Meru).",
+            "urgent": true,
+            "hoy": true,
             "completed": false,
+            "guide": "ecom-g2",
             "empresaId": "ecom",
             "faseId": "ecom-f1",
             "dueDateLabel": "Ene 11–24"
           },
           {
             "id": "ecom3",
-            "text": "Esbozar el Kit IA para PYMEs",
-            "notes": "Guia 30 paginas + 50 prompts + 10 templates.",
+            "text": "Montar tienda Shopify + app de Formulario COD + 3 landings One-Product con Bundles 1x/2x/3x",
+            "notes": "Instalar Releasit COD Form o Dropi Checkout, Meta Pixel + CAPI y oferta escalonada (1x normal, 2x -25% + envío gratis, 3x -35%).",
+            "urgent": true,
             "completed": false,
+            "guide": "ecom-g3",
             "empresaId": "ecom",
             "faseId": "ecom-f1",
             "dueDateLabel": "Ene 11–24"
           },
           {
             "id": "ecom4",
-            "text": "Definir 3 servicios de consultoria IA con tarifas",
-            "notes": "$150-500/hora segun alcance.",
+            "text": "Configurar Bot de confirmación WhatsApp COD (<5 min) + script de upsell post-pedido",
+            "notes": "Confirmar dirección, horario y monto en efectivo antes de despachar; ofrecer complemento de $12–$19 para elevar margen neto.",
             "completed": false,
+            "guide": "ecom-g3",
             "empresaId": "ecom",
             "faseId": "ecom-f1",
             "dueDateLabel": "Ene 11–24"
           },
           {
             "id": "ecom5",
-            "text": "Crear tienda Shopify para dropshipping",
-            "notes": "Tema minimalista, checkout optimizado.",
+            "text": "Empaquetar oferta relámpago de Automatización IA ($300–$800) y guion del Kit IA Comercial ($29–$49)",
+            "notes": "Servicios de flujo inmediato para inyectar capital a Ads sin tocar ahorros personales: Bot WhatsApp COD + 10 creativos UGC IA.",
             "completed": false,
+            "guide": "ecom-g5",
             "empresaId": "ecom",
             "faseId": "ecom-f1",
             "dueDateLabel": "Ene 11–24"
@@ -2188,41 +2209,47 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "id": "ecom-f2",
-        "title": "Semana 3-4: Lanzamiento",
+        "title": "Ola 1 · Sem 3–4: Lanzamiento Ads CO + PA & Primer Cashflow",
         "period": "Ene 25 – Feb 7",
         "tasks": [
           {
             "id": "ecom6",
-            "text": "Cargar 10 productos con descripciones persuasivas",
-            "notes": "Copy AIDA + fotos mejoradas del proveedor.",
+            "text": "Producir 5 variaciones creativas UGC/IA (hooks 3s) por producto ganador",
+            "notes": "Usar plantilla 'Guion Video UGC E-Com' del Generador: 0–3s dolor/interrupción visual, 3–12s demo real, 12–22s contraentrega 24–72h, 22–30s Pack 2x.",
+            "urgent": true,
             "completed": false,
+            "guide": "ecom-g3",
             "empresaId": "ecom",
             "faseId": "ecom-f2",
             "dueDateLabel": "Ene 25 – Feb 7"
           },
           {
             "id": "ecom7",
-            "text": "Publicar Kit IA para PYMEs en Hotmart",
-            "notes": "Precio $29-49, pagina de venta simple.",
+            "text": "Lanzar campañas de testeo Meta Ads en Colombia y Panamá ($10–$15/día ABO)",
+            "notes": "Testeo limpio sin segmentación hiper-estrecha: el creativo filtra la audiencia. Monitorear CTR ≥ 1.5%, CPC y CPA diario.",
+            "urgent": true,
             "completed": false,
+            "guide": "ecom-g4",
             "empresaId": "ecom",
             "faseId": "ecom-f2",
             "dueDateLabel": "Ene 25 – Feb 7"
           },
           {
             "id": "ecom8",
-            "text": "3 posts en LinkedIn ofreciendo consultoria IA",
-            "notes": "Casos de uso reales, no lista de servicios.",
+            "text": "Publicar Kit IA Comercial & E-Commerce ($29–$49) en Hotmart / Whop",
+            "notes": "Activo digital margen 90%: 50 prompts de ventas + calculadora CFO 3x + plantillas de anuncios y WhatsApp COD.",
             "completed": false,
+            "guide": "ecom-g5",
             "empresaId": "ecom",
             "faseId": "ecom-f2",
             "dueDateLabel": "Ene 25 – Feb 7"
           },
           {
             "id": "ecom9",
-            "text": "Configurar Ads dropshipping (presupuesto $5/dia)",
-            "notes": "Audiencia interesada en mascotas.",
+            "text": "Aplicar auditoría Kill/Scale a las 72h y ejecutar primer retiro de utilidades Dropi (Regla 50/30/20)",
+            "notes": "Matar anuncios con gasto = 1x PVP sin venta o CTR < 1.2%; escalar +25% cada 48h los ganadores con ROAS ≥ 2.5x y entrega ≥ 75%.",
             "completed": false,
+            "guide": "ecom-g4",
             "empresaId": "ecom",
             "faseId": "ecom-f2",
             "dueDateLabel": "Ene 25 – Feb 7"
@@ -2231,71 +2258,244 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "id": "ecom-f3",
-        "title": "Feb-Mar: Primeras Ventas",
-        "period": "Feb 8 – Mar 7",
+        "title": "Ola 2 · Feb–Mar: Expansión Paraguay + El Salvador ($1.5K–$2K/mes)",
+        "period": "Feb 8 – Mar 31",
         "tasks": [
           {
             "id": "ecom10",
-            "text": "1a venta dropshipping",
-            "notes": "ROAS mayor a 2 escalar, ROAS menor a 1 pausar.",
+            "text": "Clonar producto(s) ganador(es) de CO/PA en Dropi Paraguay (baja competencia y altos márgenes COD)",
+            "notes": "Adaptar precios a Guaraníes (PYG) y confirmar cobertura de transportadoras en Asunción, Central y Ciudad del Este.",
             "completed": false,
+            "guide": "ecom-g2",
             "empresaId": "ecom",
             "faseId": "ecom-f3",
-            "dueDateLabel": "Feb 8 – Mar 7"
+            "dueDateLabel": "Feb 8 – Mar 31"
           },
           {
             "id": "ecom11",
-            "text": "1as ventas del Kit IA",
-            "notes": "Compartir en grupos de PYMEs y LinkedIn.",
+            "text": "Abrir operación en El Salvador (economía 100% USD: link de pago/tarjeta/USDT + courier local)",
+            "notes": "Validar proveedor/bodega local o fulfillment regional en San Salvador; usar precios directos en USD ($39–$69) sin fricción cambiaria.",
             "completed": false,
+            "guide": "ecom-g2",
             "empresaId": "ecom",
             "faseId": "ecom-f3",
-            "dueDateLabel": "Feb 8 – Mar 7"
+            "dueDateLabel": "Feb 8 – Mar 31"
           },
           {
             "id": "ecom12",
-            "text": "1er cliente de consultoria IA cerrado",
-            "notes": "Reunion + propuesta concreta.",
+            "text": "Cerrar 1er–2do cliente de Automatización IA para comercios ($300–$800 c/u)",
+            "notes": "Usar tu propia operación COD como caso de estudio real en vivo; destinar 70% de este ingreso a acelerar presupuesto de Ads.",
             "completed": false,
+            "guide": "ecom-g5",
             "empresaId": "ecom",
             "faseId": "ecom-f3",
-            "dueDateLabel": "Feb 8 – Mar 7"
+            "dueDateLabel": "Feb 8 – Mar 31"
+          },
+          {
+            "id": "ecom16",
+            "text": "Estabilizar $1,500–$2,000/mes netos combinados y activar reparto mensual 50/30/20",
+            "notes": "Hito de despegue financiero: cubrir gastos personales base con el 30% y fondear reserva de LLC USA + Madrid junio.",
+            "completed": false,
+            "guide": "ecom-g4",
+            "empresaId": "ecom",
+            "faseId": "ecom-f3",
+            "dueDateLabel": "Feb 8 – Mar 31"
           }
         ]
       },
       {
         "id": "ecom-f4",
-        "title": "Mar-Abr: Escala",
-        "period": "Mar 8 – Abr 30",
+        "title": "Ola 3 · Abr–Jun: Escala Estados Unidos + Marca Propia ($5K/mes)",
+        "period": "Abr 1 – Jun 30",
         "tasks": [
           {
             "id": "ecom13",
-            "text": "Evaluar Amazon FBA desde Espana",
-            "notes": "Objetivo: segundo semestre 2027.",
+            "text": "Constituir LLC en EE.UU. (Wyoming/NM) + EIN + cuenta Mercury y Stripe con utilidades de Olas 1–2",
+            "notes": "Cero riesgo personal: financiar constitución (~$400–$600) con el fondo del 50% reinversión acumulado en Feb–Mar.",
             "completed": false,
+            "guide": "ecom-g2",
             "empresaId": "ecom",
             "faseId": "ecom-f4",
-            "dueDateLabel": "Mar 8 – Abr 30"
+            "dueDateLabel": "Abr 1 – Jun 30"
           },
           {
             "id": "ecom14",
-            "text": "Duplicar productos ganadores en dropshipping",
-            "notes": "Pausar los que no venden.",
+            "text": "Lanzar tienda USA en inglés/spanglish con proveedores de bodega local en EE.UU. (envío 2–5 días)",
+            "notes": "Usar CJ US Warehouse / Zendrop US / AutoDS US (obligatorio tras fin de exención de minimis a paquetes chinos). Tickets $49–$89.",
             "completed": false,
+            "guide": "ecom-g2",
             "empresaId": "ecom",
             "faseId": "ecom-f4",
-            "dueDateLabel": "Mar 8 – Abr 30"
+            "dueDateLabel": "Abr 1 – Jun 30"
           },
           {
             "id": "ecom15",
-            "text": "2do y 3er cliente de consultoria IA",
-            "notes": "Referidos del primer cliente.",
+            "text": "Escalar tráfico USA con Meta Reels + TikTok UGC enfocado en mercado hispano y anglo de EE.UU.",
+            "notes": "El mercado hispano en USA (FL, TX, CA, NY) tiene CPM 30–40% menor que el anglo con el mismo poder adquisitivo en dólares.",
             "completed": false,
+            "guide": "ecom-g3",
             "empresaId": "ecom",
             "faseId": "ecom-f4",
-            "dueDateLabel": "Mar 8 – Abr 30"
+            "dueDateLabel": "Abr 1 – Jun 30"
+          },
+          {
+            "id": "ecom17",
+            "text": "Convertir el #1 ganador de 5 mercados en marca propia (packaging personalizado + email/WhatsApp recompra)",
+            "notes": "Pasar de producto viral a activo de marca con LTV 2x mediante flujos post-compra y segundo producto complementario.",
+            "completed": false,
+            "guide": "ecom-g1",
+            "empresaId": "ecom",
+            "faseId": "ecom-f4",
+            "dueDateLabel": "Abr 1 – Jun 30"
+          },
+          {
+            "id": "ecom18",
+            "text": "Consolidar $5,000/mes netos antes del Viaje Exploratorio a Madrid (15 Jun) y evaluar Amazon FBA S2",
+            "notes": "E-Commerce & IA financia tu dedicación 100% al Holding AUREA y respalda la expansión europea en junio y diciembre.",
+            "completed": false,
+            "guide": "ecom-g4",
+            "empresaId": "ecom",
+            "faseId": "ecom-f4",
+            "dueDateLabel": "Abr 1 – Jun 30"
           }
         ]
+      }
+    ],
+    "guides": [
+      {
+        "id": "ecom-g1",
+        "title": "Matriz de 3 Nichos Ganadores y Filtro Financiero 3x (2027)",
+        "steps": [
+          {
+            "num": 1,
+            "text": "POR QUÉ SALIMOS DE MASCOTAS Y MOTOS: Mascotas baratas tienen márgenes comprimidos y alta guerra de precios; accesorios de moto tienen tallas/compatibilidad técnica que disparan devoluciones en COD. En 2027 priorizamos problemas universales de alto valor percibido y cero tallas."
+          },
+          {
+            "num": 2,
+            "text": "NICHO #1 — ESTÉTICA FACIAL, CAPILAR & BIENESTAR TECH (sin cremas/líquidos): Masajeadores faciales EMS/microcorriente, cepillos láser/masajeadores capilares, terapia LED portátil, rizadores automáticos inalámbricos. Costo $9–$16 → PVP $39–$69 (markup 3.5x–4x). Impacto visual inmediato en 3 segundos y sin permisos sanitarios de cosméticos líquidos."
+          },
+          {
+            "num": 3,
+            "text": "NICHO #2 — ERGONOMÍA, DESCANSO & ALIVIO DEL DOLOR: Almohadas cervicales ortopédicas de espuma viscoelástica, masajeadores térmicos lumbares/cervicales portátiles, correctores posturales inteligentes, rodilleras térmicas recargables. Compra emocional de necesidad real (no capricho) = la tasa de entrega COD más alta (>80%)."
+          },
+          {
+            "num": 4,
+            "text": "NICHO #3 — SMART HOME COMPACTO & TECH-LIFESTYLE: Mini proyectores HD portátiles, lámparas LED magnéticas con sensor, humidificadores/difusores minimalistas de llama, soportes/baterías MagSafe 3-en-1. Altísima viralidad orgánica en Panamá, El Salvador y EE.UU., y fácil venta en Pack 2x."
+          },
+          {
+            "num": 5,
+            "text": "FILTRO CFO OBLIGATORIO (5 CHECKS): (a) Costo + flete ≤ 28–30% del PVP; (b) PVP entre $35 y $69 (Latam) o $49 y $89 (USA); (c) Peso < 1.2 kg y no frágil; (d) Demostrable sin audio en 3 segundos; (e) Mínimo 15 anuncios activos en Meta Ad Library o TikTok Creative Center con >14 días corriendo."
+          }
+        ],
+        "note": "Si un producto no pasa los 5 checks del Filtro CFO, no se testea. La rentabilidad se protege antes de gastar el primer dólar en publicidad."
+      },
+      {
+        "id": "ecom-g2",
+        "title": "Operación 5 Mercados desde Venezuela (3 Olas: CO · PA · PY · SV · USA)",
+        "steps": [
+          {
+            "num": 1,
+            "text": "OLA 1 — COLOMBIA + PANAMÁ (Ene 11 – Feb 7 · Liquidez Rápida): Opera con Dropi Colombia (dropi.co) y Dropi Panamá (dropi.co/pa) bajo Pago Contraentrega (COD). No necesitas LLC ni Stripe el Día 1. CPMs 5–8x más bajos que EE.UU., entrega local 24–72h y conversión 4%–8%. Panamá factura en USD directo (sin devaluación)."
+          },
+          {
+            "num": 2,
+            "text": "OLA 2 — PARAGUAY + EL SALVADOR (Feb 8 – Mar 31 · Baja Competencia y Dolarización): Clona tus ganadores de Ola 1 en Dropi Paraguay (dropi.co/py — mercado poco saturado, CPMs mínimos, excelente aceptación COD) y abre El Salvador (economía 100% USD) con fulfillment/courier local en San Salvador + cobro vía link de pago, tarjeta o USDT."
+          },
+          {
+            "num": 3,
+            "text": "OLA 3 — ESTADOS UNIDOS (Abr 1 – Jun 30 · Alto Ticket en USD): Nunca hagas dropshipping barato desde China a EE.UU. (tras el fin de la exención arancelaria de minimis, los envíos chinos pierden margen y demoran). Con las utilidades de Olas 1–2 constituyes LLC (Wyoming o New Mexico) + EIN + Mercury + Stripe, y despachas desde bodegas en EE.UU. (CJ US / Zendrop US / AutoDS US) en 2–5 días."
+          },
+          {
+            "num": 4,
+            "text": "VENTAJA SECRETA EN EE.UU.: Lanza primero campañas en español/spanglish al mercado hispano de EE.UU. (Florida, Texas, California, Nueva York). Pagan tickets USA ($49–$89) con costos publicitarios 30–40% menores que el mercado anglo."
+          },
+          {
+            "num": 5,
+            "text": "RIELES DE COBRO Y TESORERÍA DESDE VENEZUELA: (1) Dropi liquida entregas a tu billetera Dropi → retiras en USDT o cuenta USD/Payoneer; (2) Hotmart/Whop pagan directo a Payoneer/cuenta USD; (3) Para gastos operativos/Ads usa tarjetas virtuales USD (Wally, Zinli, Meru o Mercury al abrir LLC); (4) Liquidez local en Venezuela vía Binance P2P solo para tu asignación mensual del 30%."
+          }
+        ],
+        "note": "Secuenciar en 3 Olas evita quemar capital intentando entrar a EE.UU. en frío: Latam COD genera caja rápida en enero y financia tu LLC americana en abril."
+      },
+      {
+        "id": "ecom-g3",
+        "title": "Método de Venta Creative-First + Landing Bundles + Cierre WhatsApp COD",
+        "steps": [
+          {
+            "num": 1,
+            "text": "CREATIVE-FIRST (80% DEL RESULTADO): Antes de diseñar logos, graba o produce con IA 5 ángulos creativos de 25–35 segundos por producto: (1) Dolor directo en 3s, (2) Antes vs. Después visual, (3) Unboxing UGC natural estilo celular, (4) Comparativa contra alternativa cara, (5) Prueba social + garantía contraentrega."
+          },
+          {
+            "num": 2,
+            "text": "ESTRUCTURA LANDING ONE-PRODUCT: Titular con beneficio tangible + GIF/video silencioso de demostración arriba del pliegue + 3 beneficios emocionales + sellos de confianza (Envío 24–72h · Pagas al Recibir en CO/PA/PY) + reseñas visuales con foto + FAQ que mata 4 objeciones."
+          },
+          {
+            "num": 3,
+            "text": "ARQUITECTURA DE BUNDLES (SUBE EL AOV +30%): Nunca vendas solo 1 unidad. Configura 3 opciones preseleccionadas: 1x Precio Normal ($39) · 2x Pack Ahorro -25% + Envío Prioritario Gratis ($59 — etiqueta 'Más Vendido') · 3x Pack Familiar -35% ($79). En promedio 35%–45% elige el Pack 2x."
+          },
+          {
+            "num": 4,
+            "text": "CIERRE WHATSAPP COD EN <5 MINUTOS (CLAVE DE RENTABILIDAD): Apenas entra un pedido COD, tu automatización envía mensaje: 'Hola [Nombre], confirmamos tu pedido de [Producto] para entrega en [Dirección] por $[Total] en efectivo al recibir. Responde SÍ para despacharlo hoy mismo'. Si confirma, envía upsell de 1 clic: 'Por confirmar hoy te llevas un accesorio extra por solo $14 adicionales sin costo de envío'."
+          },
+          {
+            "num": 5,
+            "text": "FILTRO ANTI-DEVOLUCIÓN: Jamás despaches un pedido COD sin confirmación explícita por WhatsApp o llamada rápida, ni a zonas rojas/rurales con baja tasa de entrega en el reporte de Dropi."
+          }
+        ],
+        "note": "Subir la tasa de entrega COD del 60% al 80% puede duplicar tu utilidad neta mensual sin gastar un solo dólar extra en anuncios."
+      },
+      {
+        "id": "ecom-g4",
+        "title": "Reglas CFO de Corte/Escala (Kill/Scale) y Tesorería 50/30/20",
+        "steps": [
+          {
+            "num": 1,
+            "text": "ECONOMÍA UNITARIA ESTÁNDAR (EJEMPLO PRODUCTO $45 PVP): Costo producto ($9) + flete/recaudo ($6) = $15 (33% máx, ideal ≤28%) | CPA publicidad objetivo = $9–$11 (20%–24%) | Ajuste devoluciones 20% (~$4) | Utilidad neta real = $11–$15 por pedido entregado (24%–33% neto). Con 5 pedidos entregados/día = ~$1,950/mes neto."
+          },
+          {
+            "num": 2,
+            "text": "PRESUPUESTO DE TESTEO SEGURO: Asigna $30–$45 totales por producto (3 días a $10–$15/día en ABO con 3–5 creativos). Nunca arriesgues más del 15% de tu caja en un solo test."
+          },
+          {
+            "num": 3,
+            "text": "REGLA KILL (CORTE SIN EMOCIÓN): Pausa un creativo a las 24h si CTR enlace < 1.2% o CPC duplica el promedio del mercado. Pausa el producto completo si gasta 1x PVP sin ventas o 1.5x PVP con CPA > 32% del precio."
+          },
+          {
+            "num": 4,
+            "text": "REGLA SCALE (ESCALADO CONTROLADO): Si a las 48–72h tienes ≥ 3 ventas confirmadas con CPA ≤ 22% del PVP (o ROAS ≥ 2.5x) y confirmación WhatsApp ≥ 75%, sube presupuesto +25% cada 48h y duplica el anuncio ganador a campaña CBO + lánzalo en el siguiente país de tu mapa."
+          },
+          {
+            "num": 5,
+            "text": "TESORERÍA 50 / 30 / 20 (INDEPENDENCIA + HOLDING): Cada viernes que retires utilidades netas reales (ya descontados Ads y costos), divide automáticamente: 50% Fondo Crecimiento (Ads + LLC USA + inventario ganador), 30% Sueldo / Independencia Financiera de Geraldo, 20% Reserva Holding AUREA (Madrid Jun & Dic + capital semilla otras empresas)."
+          }
+        ],
+        "note": "Trata E-Commerce & IA como un fondo de inversión de corto ciclo: corta rápido las pérdidas, deja correr los ganadores y paga tu sueldo cada semana."
+      },
+      {
+        "id": "ecom-g5",
+        "title": "Eje IA: Kit Comercial ($29–$49) + Automatización PYMEs ($300–$800)",
+        "steps": [
+          {
+            "num": 1,
+            "text": "POR QUÉ COMBINAR DROPSHIPPING + IA: El dropshipping te da volumen escalable diario; los activos y servicios de IA te dan margen del 90% y cash inmediato para fondear publicidad sin descapitalizarte."
+          },
+          {
+            "num": 2,
+            "text": "PRODUCTO DIGITAL — KIT IA COMERCIAL & E-COMMERCE ($29–$49): Empaqueta en PDF/Notion + video corto de 15 min: 50 prompts para anuncios UGC y landings, tu Calculadora CFO 3x en Google Sheets y los scripts de confirmación WhatsApp COD. Súbelo a Hotmart y Whop con cobro automático en USD."
+          },
+          {
+            "num": 3,
+            "text": "SERVICIO HIGH-TICKET RÁPIDO — PACK AUTOMATIZACIÓN IA ($300–$800): Ofrece a tiendas online, clínicas estéticas y comercios en Venezuela, Panamá, Colombia y Miami un paquete llave en mano en 5 días: Agente WhatsApp de ventas/confirmación 24/7 + 10 videos/creativos comerciales generados con IA."
+          },
+          {
+            "num": 4,
+            "text": "EMBUDO DE VENTA EN 48 HORAS: Publica 2 demostraciones reales por semana en LinkedIn, Instagram y grupos de emprendedores mostrando el bot respondiendo y cerrando pedidos en vivo. CTA: 'Comenta BOT y te mando la demo'."
+          },
+          {
+            "num": 5,
+            "text": "SINERGIA CON EL HOLDING: 1 solo cliente de Automatización IA ($500) financia 10–15 testeos de productos en Dropshipping. Así construyes un flywheel autofinanciado desde enero."
+          }
+        ],
+        "note": "Cada herramienta que construyes para tu propia tienda se empaqueta y se vende como producto o servicio IA."
       }
     ]
   }

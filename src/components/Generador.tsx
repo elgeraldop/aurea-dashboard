@@ -11,6 +11,7 @@ import {
   Globe,
   Video,
   Instagram,
+  ShoppingBag,
   AlertCircle,
   Settings,
 } from 'lucide-react';
@@ -33,6 +34,7 @@ const ICON_MAP: Record<string, typeof Sparkles> = {
   Globe,
   Video,
   Instagram,
+  ShoppingBag,
 };
 
 export function Generador({ state, onNavigate }: GeneradorProps) {

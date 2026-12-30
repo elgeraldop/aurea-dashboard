@@ -163,7 +163,7 @@ export const AUREA_GEMINI_TOOLS = [
             id: {
               type: 'STRING',
               description:
-                'Si scope es "holding": ag, madrid, efic o mady. Si scope es "empresa": ag, mady, glace, latam, conclart, wopress o ecom.',
+                'Si scope es "holding": ag, madrid, ecom o mady. Si scope es "empresa": ag, mady, glace, latam, conclart, wopress o ecom.',
             },
             kpiIndex: {
               type: 'INTEGER',
@@ -171,7 +171,7 @@ export const AUREA_GEMINI_TOOLS = [
             },
             value: {
               type: 'STRING',
-              description: 'Nuevo valor formateado (ej. "EUR 3,500", "85 min", "4 clientes").',
+              description: 'Nuevo valor formateado (ej. "$2,000/mes", "EUR 3,500", "3 / 5").',
             },
           },
           required: ['scope', 'id', 'value'],

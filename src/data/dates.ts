@@ -76,7 +76,7 @@ export function getAureaDateContext(referenceDate: Date = new Date()): AureaDate
       headerBadge: `Arranque: 11 Ene · ${nextMadridLabel}: ${daysToNextMadrid}d`,
       dashboardSubtitle: `${formattedToday} — Faltan ${daysToStart} días para el arranque global (11 Ene 2027)`,
       activeFocusSummary:
-        'Pre-arranque antes del 11 de enero de 2027. Preparar Semana 1-2 de Atlántico Growth (Presencia) y Setup urgente de MADY (11-17 Ene) rumbo al viaje exploratorio a Madrid en junio.',
+        'Pre-arranque antes del 11 de enero de 2027. Preparar E-Commerce & IA Ola 1 (Dropi CO+PA + 3 nichos de alto margen), Semana 1-2 de Atlántico Growth y Setup urgente de MADY rumbo a Madrid junio.',
     };
   }
 
@@ -89,19 +89,19 @@ export function getAureaDateContext(referenceDate: Date = new Date()): AureaDate
   if (currentWeek <= 2) {
     phaseLabel = 'Fase 1 · Ene 11–24';
     activeFocusSummary =
-      'Semana 1-2 (Ene 11-24): Presencia de Atlántico Growth, setup urgente de MADY (Ene 11-17) y validación de E-Commerce & IA.';
+      'Semana 1-2 (Ene 11-24): Setup E-Commerce & IA Ola 1 (Dropi CO+PA, 3 nichos CFO), Presencia Atlántico Growth y setup urgente MADY (Ene 11-17).';
   } else if (currentWeek <= 4) {
     phaseLabel = 'Fase 2 · Ene 25–Feb 7';
     activeFocusSummary =
-      'Semana 3-4 (Ene 25-Feb 7): Outreach intensivo de Atlántico Growth, primera comisión en MADY y lanzamiento de E-Commerce & IA.';
+      'Semana 3-4 (Ene 25-Feb 7): Lanzamiento Ads COD Colombia+Panamá + Kit IA Comercial, Outreach Atlántico Growth y primera comisión MADY.';
   } else if (currentWeek <= 8) {
     phaseLabel = 'Fase 3 · Feb 8–Mar 7';
     activeFocusSummary =
-      'Mes 2 (Feb 8-Mar 7): Cierre de primer cliente en Atlántico Growth, escala en MADY, producto GLACE y lanzamiento LATAM SOUL / WO! Press.';
+      'Mes 2 (Feb 8-Mar 7): E-Commerce Ola 2 (Paraguay + El Salvador hacia $2K/mes), primer cliente AG, escala MADY y lanzamiento GLACE / LATAM SOUL.';
   } else if (now.getMonth() <= 3) {
     phaseLabel = 'Fase 4 · Mar 8–Abr 30';
     activeFocusSummary =
-      'Marzo–Abril 2027: 10 propietarios activos en MADY, 10+ suscriptores en La Caja GLACE, crecimiento en comunidad CONCLART y escala.';
+      'Marzo–Abril 2027: E-Commerce Ola 3 (LLC + EE.UU. bodegas locales rumbo a $5K/mes), 10 propietarios MADY y 10+ suscriptores GLACE.';
   } else if (now < AUREA_MADRID_JUNE_DATE) {
     phaseLabel = 'Prep Exploratorio · May–Jun 14';
     activeFocusSummary =

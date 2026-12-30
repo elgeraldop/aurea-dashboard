@@ -35,8 +35,9 @@ export const CALENDAR_EVENTS_2027: CalendarEvent[] = [
     day: 11,
     month: 0,
     year: 2027,
-    title: 'E-Commerce & IA: Validación y Setup',
-    description: 'Inicio de validación de nicho mascotas premium y estructura del Kit IA para PYMEs.',
+    title: 'E-Commerce & IA: Ola 1 Setup (CO + PA)',
+    description:
+      'Motor de liquidez: selección de 3 productos (Estética Tech, Alivio/Descanso, Smart Home), Dropi CO/PA y tienda One-Product con Bundles.',
     color: '#06B6D4',
     empresaId: 'ecom',
   },
@@ -69,6 +70,17 @@ export const CALENDAR_EVENTS_2027: CalendarEvent[] = [
     description: 'Arranca fase de prospección directa, mensajes personalizados y posts de posicionamiento.',
     color: '#C49A1A',
     empresaId: 'ag',
+  },
+  {
+    id: 'ev-ecom-ola1-ads',
+    day: 25,
+    month: 0,
+    year: 2027,
+    title: 'E-Com: Lanzamiento Ads COD (CO + PA)',
+    description:
+      'Campañas Meta Ads ($10–$15/día) con 5 hooks UGC, Bot WhatsApp COD (<5 min) y publicación del Kit IA Comercial.',
+    color: '#06B6D4',
+    empresaId: 'ecom',
   },
 
   // FEBRERO – ABRIL — TRACCIÓN Y ESCALA
@@ -103,6 +115,17 @@ export const CALENDAR_EVENTS_2027: CalendarEvent[] = [
     empresaId: 'glace',
   },
   {
+    id: 'ev-ecom-ola2',
+    day: 8,
+    month: 1,
+    year: 2027,
+    title: 'E-Com: Ola 2 Paraguay + El Salvador',
+    description:
+      'Clonación de productos ganadores a Dropi Paraguay (COD) y apertura en El Salvador (100% USD) rumbo a $1,500–$2,000/mes neto.',
+    color: '#06B6D4',
+    empresaId: 'ecom',
+  },
+  {
     id: 'ev-ag-client1',
     day: 7,
     month: 2,
@@ -131,6 +154,17 @@ export const CALENDAR_EVENTS_2027: CalendarEvent[] = [
     description: 'Tienda online activa con 3 tiers de suscripción (Essenziale, Prestige, Collector).',
     color: '#0891B2',
     empresaId: 'glace',
+  },
+  {
+    id: 'ev-ecom-ola3-usa',
+    day: 1,
+    month: 3,
+    year: 2027,
+    title: 'E-Com: Ola 3 LLC + Escala EE.UU.',
+    description:
+      'Constitución de LLC + Mercury/Stripe financiada con utilidades de Olas 1–2 y lanzamiento en EE.UU. desde bodegas locales rumbo a $5,000/mes.',
+    color: '#06B6D4',
+    empresaId: 'ecom',
   },
   {
     id: 'ev-mady-10',
@@ -339,26 +373,26 @@ export interface TimelineMilestone {
 export const TIMELINE_2027: TimelineMilestone[] = [
   {
     period: 'Ene 11 – 24',
-    focus: 'AG: Presencia + MADY: Setup urgente (S1) + E-Com: Validación',
-    detail: 'Reactivación del comercio global. Cimientos digitales, +34 activo y prospección inicial.',
-    color: '#C49A1A',
+    focus: 'E-Com Ola 1 (Dropi CO+PA) + AG Presencia + MADY Setup (S1)',
+    detail: 'Reactivación del comercio global: 3 nichos de alto margen, tienda COD con bundles, cimientos AG y número +34 en MADY.',
+    color: '#06B6D4',
   },
   {
     period: 'Ene 25 – Feb 7',
-    focus: 'AG: Outreach S3-4 + MADY: Primera comisión + E-Com: Lanzamiento',
-    detail: 'Primer flujo de caja real, outreach dirigido en LinkedIn y publicación del Kit IA.',
+    focus: 'E-Com Ads CO+PA & Kit IA + AG Outreach + MADY 1ª Comisión',
+    detail: 'Primer cashflow real vía Dropi COD + WhatsApp (<5 min), Kit IA en Hotmart/Whop y outreach dirigido.',
     color: '#DC2626',
   },
   {
-    period: 'Feb 8 – Mar 7',
-    focus: 'AG: Primer cliente + MADY: Escala + GLACE & LATAM: Producto',
-    detail: 'Cierre comercial inicial, Shopify/Printful activos y primeros episodios de WO! Press.',
+    period: 'Feb 8 – Mar 31',
+    focus: 'E-Com Ola 2 (PY + SV · $2K/mes) + AG 1er Cliente + GLACE/LATAM',
+    detail: 'Clonación de ganadores a Paraguay y El Salvador (100% USD), reparto 50/30/20, primer contrato AG y tiendas GLACE/LATAM.',
     color: '#0891B2',
   },
   {
-    period: 'Mar 8 – May 31',
-    focus: 'Tracción real en las 7 empresas + Expediente Ley 14/2013',
-    detail: '10 propietarios en MADY, 10+ suscriptores en GLACE, clientes activos en AG y agenda confirmada para junio.',
+    period: 'Abr 1 – Jun 14',
+    focus: 'E-Com Ola 3 (LLC + EE.UU. · $5K/mes) + Tracción 7 Empresas',
+    detail: 'LLC USA financiada con utilidades de Olas 1–2, bodegas locales USA, 10 propietarios MADY, 10+ suscriptores GLACE y Ley 14/2013 lista.',
     color: '#059669',
   },
   {

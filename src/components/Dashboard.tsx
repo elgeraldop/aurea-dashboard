@@ -36,11 +36,6 @@ function computeKpiPercent(kpi: HoldingKpi, rawVal: string): number {
   if (!cleaned) return 0;
   const num = parseFloat(cleaned[0]);
   if (Number.isNaN(num)) return 0;
-  if (kpi.id === 'efic') {
-    // Lower minutes is better (< 120 min)
-    if (num <= 0) return 0;
-    return Math.min(100, Math.round((kpi.targetNumeric / Math.max(num, kpi.targetNumeric)) * 100));
-  }
   return Math.min(100, Math.round((num / kpi.targetNumeric) * 100));
 }
 
