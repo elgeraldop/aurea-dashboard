@@ -61,15 +61,15 @@ export const GENERATOR_TEMPLATES: GeneratorTemplate[] = [
     "id": "script-ugc-ecom",
     "label": "Guion Video UGC E-Com",
     "icon": "Video",
-    "description": "3 hooks 3s + guion 30s para Reels/TikTok (CO, PA, PY, SV, USA)",
-    "prompt": "Actua como director creativo de performance e-commerce. Crea 3 variantes de hook visual (primeros 3 segundos) y 1 guion UGC completo de 30 segundos para Meta Reels y TikTok Ads vendiendo un producto ganador de nuestros 3 nichos (Estetica Facial/Capilar Tech, Alivio del Dolor/Descanso o Smart Home Compacto). Estructura: 0-3s Hook de interrupcion visual + dolor real, 3-12s Demostracion tangible del antes/despues, 12-22s Beneficio emocional + prueba social + envio rapido 24-72h (Pago Contraentrega en CO/PA/PY o Envio 2-5 dias en USA/SV), 22-30s Oferta Pack 2x (-25%) + CTA urgente. Incluye indicaciones de camara, texto en pantalla y adaptacion de modismos neutros para Latam y USA."
+    "description": "3 hooks 3s + guion 30s para Reels/TikTok (USA Hispano, PA, SV, CO, PY)",
+    "prompt": "Actua como director creativo de performance e-commerce. Crea 3 variantes de hook visual (primeros 3 segundos) y 1 guion UGC completo de 30 segundos para Meta Reels y TikTok Ads vendiendo un producto ganador de nuestros 3 nichos (Estetica Facial/Capilar Tech, Alivio del Dolor/Descanso o Smart Home Compacto) en modelo Prepago USD. Estructura: 0-3s Hook de interrupcion visual + dolor real, 3-12s Demostracion tangible del antes/despues, 12-22s Beneficio emocional + prueba social + envio rapido rastreado (2-5 dias desde bodega USA o express a Panama/El Salvador/Latam) + garantia 30 dias, 22-30s Oferta Pack 2x (-25% + envio gratis) + CTA urgente. Incluye indicaciones de camara, texto en pantalla y espanol neutro."
   },
   {
     "id": "landing-cod-ecom",
-    "label": "Landing + WhatsApp COD",
+    "label": "Landing + WhatsApp E-Com",
     "icon": "ShoppingBag",
-    "description": "Copy one-product con bundles 1x/2x/3x + cierre WhatsApp contraentrega",
-    "prompt": "Actua como copywriter de conversion directa y CFO de e-commerce. Redacta: (1) Copy de landing one-product de alta conversion para Dropshipping COD (Colombia, Panama, Paraguay) y Prepaid (El Salvador, USA) con: Titular de beneficio inmediato, 3 bullets de transformacion, tabla de oferta escalonada (1x precio normal, 2x -25% + envio gratis [Mas Vendido], 3x -35% pack familiar), garantia de satisfaccion, 4 objeciones resueltas en FAQ y CTA de Pago Contraentrega; y (2) Flujo de 3 mensajes automaticos de WhatsApp para confirmar pedidos COD en menos de 5 minutos, reducir devoluciones por debajo del 20% y ofrecer un upsell de $12-$19 antes del despacho."
+    "description": "Copy one-product con bundles 1x/2x/3x + cierre WhatsApp Concierge",
+    "prompt": "Actua como copywriter de conversion directa y CFO de e-commerce. Redacta: (1) Copy de landing one-product de alta conversion en USD para Estados Unidos (hispano), Panama, El Salvador, Colombia y Paraguay con: Titular de beneficio inmediato, 3 bullets de transformacion, tabla de oferta escalonada (1x precio normal, 2x -25% + envio prioritario gratis [Mas Vendido], 3x -35% pack familiar), sellos de confianza (Pago seguro Tarjeta/PayPal/USDT, envio rastreado 2-5 dias USA / Express Latam, garantia 30 dias) y 4 objeciones resueltas en FAQ; y (2) Flujo de 3 mensajes de WhatsApp Concierge para recuperar carritos abandonados en menos de 10 minutos, asistir el pago (tarjeta/PayPal/USDT/casillero Miami) y ofrecer un upsell de $14-$19."
   }
 ];
 
@@ -87,7 +87,7 @@ export const QUICK_PROMPTS: QuickPrompt[] = [
   {
     label: 'Plan E-Com 5 Mercados',
     prompt:
-      'Actúa como mi CFO de E-Commerce & IA. Evalúa un producto candidato bajo la Regla 3x-4x (margen neto ≥25%, CPA ≤25%, entrega COD ≥75%) y dime en cuál de mis 5 mercados (Colombia, Panamá, Paraguay, El Salvador o EE.UU.) debo testearlo primero y con qué presupuesto diario.',
+      'Actúa como mi CFO de E-Commerce & IA operando desde Venezuela (sin Dropi ni Mercury). Evalúa un producto candidato bajo la Regla 3x-4x (margen neto ≥25%, CPA ≤25%, prepago USD con bodega USA) y dime en cuál de mis 5 mercados (EE.UU. Hispano, Panamá, El Salvador, Colombia o Paraguay) debo testearlo primero y con qué presupuesto diario.',
   },
   {
     label: 'Foco semanal',

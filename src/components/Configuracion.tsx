@@ -477,7 +477,7 @@ export function Configuracion({
               }}
             >
               <RefreshCw size={14} />
-              Forzar actualización (v4.1)
+              Forzar actualización (v4.2)
             </button>
           </div>
 
