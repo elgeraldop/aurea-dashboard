@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   KeyRound,
   ShieldCheck,
@@ -9,6 +9,7 @@ import {
   Bell,
   Cloud,
   Download,
+  Upload,
   ExternalLink,
   RefreshCw,
 } from 'lucide-react';
@@ -19,11 +20,13 @@ interface ConfiguracionProps {
   apiKey: string;
   apiModel: string;
   syncStatus: SyncStatus;
+  syncError: string | null;
   lastSyncedAt: string | null;
   onApiKeyChange: (key: string) => void;
   onApiModelChange: (model: string) => void;
   onSyncNow: () => Promise<boolean>;
   onExportBackup: () => void;
+  onImportBackup: (rawJson: string) => boolean;
 }
 
 declare global {
@@ -41,17 +44,21 @@ export function Configuracion({
   apiKey,
   apiModel,
   syncStatus,
+  syncError,
   lastSyncedAt,
   onApiKeyChange,
   onApiModelChange,
   onSyncNow,
   onExportBackup,
+  onImportBackup,
 }: ConfiguracionProps) {
   const [draftKey, setDraftKey] = useState(apiKey);
   const [showKey, setShowKey] = useState(false);
   const [testState, setTestState] = useState<'idle' | 'testing' | 'ok' | 'error'>('idle');
   const [testMsg, setTestMsg] = useState('');
+  const [importMsg, setImportMsg] = useState('');
   const [notifMsg, setNotifMsg] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSaveKey = () => {
     onApiKeyChange(draftKey.trim());
@@ -68,14 +75,17 @@ export function Configuracion({
     }
     onApiKeyChange(key);
     setTestState('testing');
-    setTestMsg('Verificando conexión con Gemini...');
+    setTestMsg(`Verificando conexión con ${apiModel}...`);
 
     try {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${apiModel}:generateContent?key=${encodeURIComponent(key)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${apiModel}:generateContent`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': key,
+          },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: 'Responde solo: OK' }] }],
           }),
@@ -84,7 +94,7 @@ export function Configuracion({
 
       if (res.ok) {
         setTestState('ok');
-        setTestMsg(`Conexión exitosa con ${apiModel}.`);
+        setTestMsg(`Conexión exitosa con ${apiModel}. Tu clave está activa.`);
       } else {
         const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
         setTestState('error');
@@ -94,6 +104,23 @@ export function Configuracion({
       setTestState('error');
       setTestMsg('No se pudo conectar con generativelanguage.googleapis.com.');
     }
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const ok = onImportBackup(text);
+      setImportMsg(
+        ok
+          ? 'Respaldo restaurado correctamente (tareas, notas y KPIs).'
+          : 'El archivo seleccionado no es un respaldo JSON válido de AUREA.'
+      );
+    } catch {
+      setImportMsg('No se pudo leer el archivo seleccionado.');
+    }
+    e.target.value = '';
   };
 
   const handleEnableNotifications = async () => {
@@ -160,18 +187,19 @@ export function Configuracion({
           >
             <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 2 }} />
             <span>
-              <strong>Protección activa:</strong> tu API key se almacena exclusivamente en el{' '}
-              <code>localStorage</code> de este navegador y queda <strong>excluida de la sincronización con Supabase</strong>.
+              <strong>Protección activa:</strong> acepta el nuevo formato oficial de Google AI Studio (
+              <code>AQ.</code>). Tu clave se guarda solo en <code>localStorage</code> y{' '}
+              <strong>nunca se sube a Supabase</strong>.
             </span>
           </div>
 
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-            <div style={{ position: 'relative', flex: 1 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ position: 'relative', flex: '1 1 220px', minWidth: 0 }}>
               <input
                 type={showKey ? 'text' : 'password'}
                 className="input"
                 style={{ paddingRight: 40, fontFamily: 'var(--font-mono)' }}
-                placeholder="AIzaSy..."
+                placeholder="AQ.... (clave de Google AI Studio)"
                 value={draftKey}
                 onChange={(e) => setDraftKey(e.target.value)}
               />
@@ -202,7 +230,7 @@ export function Configuracion({
             <div
               style={{
                 display: 'flex',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 gap: 7,
                 fontSize: 12.5,
                 color:
@@ -213,14 +241,14 @@ export function Configuracion({
                       : 'var(--text-secondary)',
               }}
             >
-              {testState === 'ok' && <CheckCircle2 size={14} />}
-              {testState === 'error' && <XCircle size={14} />}
+              {testState === 'ok' && <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 2 }} />}
+              {testState === 'error' && <XCircle size={14} style={{ flexShrink: 0, marginTop: 2 }} />}
               <span>{testMsg}</span>
             </div>
           )}
         </section>
 
-        {/* Model Selector (Fixed - 3 real distinct Gemini models) */}
+        {/* Model Selector (Gemini 3 series) */}
         <section className="card">
           <div className="section-header">
             <h2 className="section-title">Modelo de Inteligencia Artificial</h2>
@@ -278,8 +306,8 @@ export function Configuracion({
             </span>
           </div>
 
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14 }}>
-            Tus tareas completadas, tareas personalizadas, KPIs y notas se sincronizan automáticamente con debounce (sin recargar la página).
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 12 }}>
+            Tus tareas completadas, tareas personalizadas, KPIs y notas se guardan en el dispositivo y se sincronizan con Supabase (usando cabecera <code>apikey</code> compatible con <code>sb_publishable</code>).
             {lastSyncedAt && (
               <>
                 {' '}
@@ -292,6 +320,22 @@ export function Configuracion({
             )}
           </p>
 
+          {syncError && (
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: 10,
+                background: 'var(--crimson-soft)',
+                border: '1px solid rgba(239, 68, 68, 0.25)',
+                color: '#fca5a5',
+                fontSize: 12.5,
+                marginBottom: 14,
+              }}
+            >
+              <strong>Detalle:</strong> {syncError}
+            </div>
+          )}
+
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             <button type="button" className="btn btn-secondary" onClick={() => onSyncNow()}>
               <RefreshCw size={14} className={syncStatus === 'syncing' ? 'spin' : ''} />
@@ -301,6 +345,21 @@ export function Configuracion({
               <Download size={14} />
               Descargar respaldo JSON
             </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload size={14} />
+              Importar respaldo JSON
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              style={{ display: 'none' }}
+              onChange={handleImportFile}
+            />
             <button
               type="button"
               className="btn btn-secondary"
@@ -319,9 +378,15 @@ export function Configuracion({
               }}
             >
               <RefreshCw size={14} />
-              Forzar actualización (v3.7)
+              Forzar actualización (v3.8)
             </button>
           </div>
+
+          {importMsg && (
+            <div style={{ marginTop: 10, fontSize: 12.5, color: 'var(--gold-bright)' }}>
+              {importMsg}
+            </div>
+          )}
         </section>
 
         {/* OneSignal Push Notifications */}

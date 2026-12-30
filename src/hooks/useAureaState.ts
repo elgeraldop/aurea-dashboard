@@ -79,6 +79,7 @@ function loadInitialState(): AureaState {
 export function useAureaState() {
   const [state, setState] = useState<AureaState>(loadInitialState);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
   const cloudReadyRef = useRef(false);
@@ -89,6 +90,7 @@ export function useAureaState() {
   useEffect(() => {
     let active = true;
     setSyncStatus('syncing');
+    setSyncError(null);
 
     pullCloudState().then((result) => {
       if (!active) return;
@@ -98,7 +100,6 @@ export function useAureaState() {
         setState((prev) => ({
           ...prev,
           ...result.data,
-          // Always preserve local API key
           apiKey: prev.apiKey,
           apiModel: normalizeModel(result.data?.apiModel ?? prev.apiModel),
           tasksCompleted: Array.isArray(result.data?.tasksCompleted)
@@ -122,10 +123,13 @@ export function useAureaState() {
         }));
         setLastSyncedAt(result.updatedAt ?? new Date().toISOString());
         setSyncStatus('synced');
+        setSyncError(null);
       } else if (result.ok) {
         setSyncStatus('synced');
+        setSyncError(null);
       } else {
-        setSyncStatus('offline');
+        setSyncStatus('error');
+        setSyncError(result.errorDetail ?? 'Error de conexión con Supabase.');
       }
       cloudReadyRef.current = true;
     });
@@ -155,12 +159,14 @@ export function useAureaState() {
 
     setSyncStatus('syncing');
     pushTimerRef.current = window.setTimeout(async () => {
-      const ok = await pushCloudState(state);
-      if (ok) {
+      const res = await pushCloudState(state);
+      if (res.ok) {
         setLastSyncedAt(new Date().toISOString());
         setSyncStatus('synced');
+        setSyncError(null);
       } else {
         setSyncStatus('error');
+        setSyncError(res.errorDetail ?? 'Error al guardar en Supabase.');
       }
     }, 900);
 
@@ -173,30 +179,39 @@ export function useAureaState() {
 
   const syncNow = useCallback(async () => {
     setSyncStatus('syncing');
-    const pushed = await pushCloudState(state);
-    const pulled = await pullCloudState();
-    if (pulled.ok && pulled.data) {
+    setSyncError(null);
+    const pushRes = await pushCloudState(state);
+    const pullRes = await pullCloudState();
+    if (pullRes.ok && pullRes.data) {
       skipNextPushRef.current = true;
       setState((prev) => ({
         ...prev,
-        ...pulled.data,
+        ...pullRes.data,
         apiKey: prev.apiKey,
-        apiModel: normalizeModel(pulled.data?.apiModel ?? prev.apiModel),
-        tasksCompleted: Array.isArray(pulled.data?.tasksCompleted)
-          ? pulled.data.tasksCompleted
+        apiModel: normalizeModel(pullRes.data?.apiModel ?? prev.apiModel),
+        tasksCompleted: Array.isArray(pullRes.data?.tasksCompleted)
+          ? pullRes.data.tasksCompleted
           : prev.tasksCompleted,
-        kpiValues: { ...prev.kpiValues, ...(pulled.data?.kpiValues ?? {}) },
-        notes: { ...prev.notes, ...(pulled.data?.notes ?? {}) },
-        customTasks: Array.isArray(pulled.data?.customTasks)
-          ? pulled.data.customTasks
+        kpiValues: { ...prev.kpiValues, ...(pullRes.data?.kpiValues ?? {}) },
+        notes: { ...prev.notes, ...(pullRes.data?.notes ?? {}) },
+        customTasks: Array.isArray(pullRes.data?.customTasks)
+          ? pullRes.data.customTasks
           : prev.customTasks,
       }));
-      setLastSyncedAt(pulled.updatedAt ?? new Date().toISOString());
+      setLastSyncedAt(pullRes.updatedAt ?? new Date().toISOString());
       setSyncStatus('synced');
+      setSyncError(null);
       return true;
     }
-    setSyncStatus(pushed ? 'synced' : 'error');
-    return pushed;
+    if (pushRes.ok || pullRes.ok) {
+      setLastSyncedAt(new Date().toISOString());
+      setSyncStatus('synced');
+      setSyncError(null);
+      return true;
+    }
+    setSyncStatus('error');
+    setSyncError(pushRes.errorDetail || pullRes.errorDetail || 'Error de red con Supabase.');
+    return false;
   }, [state]);
 
   const toggleTask = useCallback((taskId: string) => {
@@ -279,9 +294,35 @@ export function useAureaState() {
     URL.revokeObjectURL(url);
   }, [state]);
 
+  const importBackup = useCallback((rawJson: string): boolean => {
+    try {
+      const parsed = JSON.parse(rawJson) as Partial<AureaState>;
+      setState((prev) => ({
+        ...prev,
+        tasksCompleted: Array.isArray(parsed.tasksCompleted)
+          ? parsed.tasksCompleted
+          : prev.tasksCompleted,
+        kpiValues:
+          parsed.kpiValues && typeof parsed.kpiValues === 'object'
+            ? { ...prev.kpiValues, ...parsed.kpiValues }
+            : prev.kpiValues,
+        notes:
+          parsed.notes && typeof parsed.notes === 'object'
+            ? { ...prev.notes, ...parsed.notes }
+            : prev.notes,
+        customTasks: Array.isArray(parsed.customTasks) ? parsed.customTasks : prev.customTasks,
+        apiModel: normalizeModel(parsed.apiModel ?? prev.apiModel),
+      }));
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
   return {
     state,
     syncStatus,
+    syncError,
     lastSyncedAt,
     syncNow,
     toggleTask,
@@ -294,5 +335,6 @@ export function useAureaState() {
     setNote,
     setKpiValue,
     exportBackup,
+    importBackup,
   };
 }

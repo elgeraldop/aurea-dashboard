@@ -87,8 +87,8 @@ export function useGemini(state: AureaState) {
         const model = state.apiModel || 'gemini-3.5-flash-lite';
         const useStream = Boolean(options?.onChunk);
         const endpoint = useStream
-          ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`
-          : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`
+          : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
         // Build valid alternating turn history starting with a user turn (skip leading welcome assistant message)
         const rawHistory = (options?.history ?? []).slice(-14);
@@ -115,7 +115,10 @@ export function useGemini(state: AureaState) {
 
         const response = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
           body: JSON.stringify({
             contents,
             systemInstruction: {

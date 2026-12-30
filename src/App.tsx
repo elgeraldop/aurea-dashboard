@@ -38,6 +38,7 @@ export function App() {
   const {
     state,
     syncStatus,
+    syncError,
     lastSyncedAt,
     syncNow,
     toggleTask,
@@ -50,6 +51,7 @@ export function App() {
     setNote,
     setKpiValue,
     exportBackup,
+    importBackup,
   } = useAureaState();
 
   const showToast = useCallback((message: string, undoTaskId?: string) => {
@@ -262,11 +264,13 @@ export function App() {
               apiKey={state.apiKey}
               apiModel={state.apiModel}
               syncStatus={syncStatus}
+              syncError={syncError}
               lastSyncedAt={lastSyncedAt}
               onApiKeyChange={setApiKey}
               onApiModelChange={setApiModel}
               onSyncNow={syncNow}
               onExportBackup={exportBackup}
+              onImportBackup={importBackup}
             />
           )}
         </main>
