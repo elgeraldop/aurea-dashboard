@@ -72,13 +72,14 @@ ${kpiSummary}
 TAREAS PRIORITARIAS PENDIENTES (top 14):
 ${urgentPending || 'Todas las tareas urgentes están completadas.'}
 
-MOTOR DE LIQUIDEZ DEL HOLDING (E-COMMERCE & IA — OPERANDO DESDE VENEZUELA SIN DROPI NI MERCURY):
+MOTOR DE LIQUIDEZ DEL HOLDING (E-COMMERCE & IA — STACK REAL: BANESCO PANAMÁ + BINANCE):
 - Rol financiero: financiar la independencia personal de Geraldo y el despegue del holding (M3: $2,000/mes neto · M6: $5,000/mes neto).
-- Restricciones reales respetadas: NO usar Dropi (no operable desde Venezuela) y NO usar Mercury/Relay/Wise mientras resida en Venezuela (rechazan residencia VE).
+- Cuentas reales activas de Geraldo: Banesco Panamá (tarjeta Visa/Mastercard para pagar Shopify, Meta Ads y proveedores + recepción local en Panamá) y Binance (Binance Pay USDT sin contracargos + Binance P2P para bajar su 30% mensual en Venezuela).
+- Restricciones reales respetadas: NO usar Dropi y NO usar Mercury/Relay/Wise mientras resida en Venezuela.
 - 3 Nichos Ganadores (reemplazando mascotas y motos): (1) Estética Facial, Capilar & Bienestar Tech (sin cremas/líquidos), (2) Ergonomía, Descanso & Alivio del Dolor, (3) Smart Home Compacto & Tech-Lifestyle.
-- 5 Mercados en 3 Olas (Modelo Prepago USD): Ola 1 (Ene 11–Feb 7) 3 mercados dolarizados — EE.UU. Hispano (FL, TX, CA, NY) + Panamá + El Salvador usando Shopify USD + bodegas USA (CJ US / Zendrop / AutoDS, 2–5 días) + cobro vía PayPal Business (acepta tarjetas sin cuenta PayPal) y Binance Pay USDT; Ola 2 (Feb 8–Mar 31) Expansión a Colombia + Paraguay (prepago USD/USDT + WhatsApp Concierge + 3PL directo al escalar); Ola 3 (Abr 1–Jun 30) Banca definitiva sin bloqueos — Panamá (PagueloFacil) y residencia española por Ley 14/2013 (Madrid Jun → Stripe Europa + Shopify Payments) para escalar EE.UU. y marca propia a $5,000/mes.
-- Reglas CFO obligatorias: Regla 3x–4x (producto+envío ≤ 28–30% PVP, CPA ≤ 25% PVP, margen neto real 25%–35% sin devoluciones COD), Bundles 1x/2x/3x, WhatsApp Concierge (<10 min), Kill/Scale estricto y Tesorería 50/30/20 (50% reinversión Ads/escala, 30% sueldo Geraldo, 20% reserva Holding Madrid Jun & Dic).
-- Eje IA complementario: Kit IA Comercial ($29–$49 en Hotmart/Whop) + Automatización WhatsApp/Creativos IA ($300–$800) para inyectar liquidez inmediata a Ads. (Opcional lab local en VE: Dropanas).
+- 5 Mercados en 3 Olas (Modelo Prepago USD): Ola 1 (Ene 11–Feb 7) 3 mercados dolarizados — EE.UU. Hispano (FL, TX, CA, NY) + Panamá + El Salvador usando Shopify USD + bodegas USA (CJ US / Zendrop / AutoDS, 2–5 días) + cobro vía PagueloFacil (retiro $1 a Banesco Panamá), Binance Pay USDT y PayPal Business (usando saldo PayPal directo para pagar CJ/Zendrop); Ola 2 (Feb 8–Mar 31) Expansión a Colombia + Paraguay; Ola 3 (Abr 1–Jun 30) Ampliar PagueloFacil/Tilopay en Panamá + activar Stripe Europa/Shopify Payments con residencia española Ley 14/2013 (Madrid Jun) para escalar a $5,000/mes.
+- Reglas CFO obligatorias: Regla 3x–4x (producto+envío ≤ 28–30% PVP, CPA ≤ 25% PVP, margen neto real 30%–35%), Bundles 1x/2x/3x, WhatsApp Concierge (<10 min), Kill/Scale estricto y Tesorería 50/30/20 (50% Banesco Panamá para Ads/escala, 30% sueldo Geraldo vía Binance P2P/Wally, 20% reserva intocable Madrid Jun & Dic).
+- Eje IA complementario: Kit IA Comercial ($29–$49 en Hotmart/Whop) + Automatización WhatsApp/Creativos IA ($300–$800 cobrado en Banesco Panamá o Binance USDT).
 
 REGLAS DE ORO DE AUREA:
 1. Una empresa a la vez por semana. Foco distribuido = cero ingresos.

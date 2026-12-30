@@ -2140,7 +2140,7 @@ export const EMPRESAS: Empresa[] = [
         "text": "Método Creative-First + Bundles 1x/2x/3x + WhatsApp Concierge: testea 5 hooks visuales en 3s, ofrece Pack 2x (-25% + envío gratis) para subir el ticket +30% y recupera carritos abandonados por WhatsApp en <10 min."
       },
       {
-        "text": "Sin bloqueos bancarios: evita Mercury/Relay/Wise mientras residas en Venezuela (rechazan residencia VE). Empieza con PayPal Business + Binance Pay USDT + Payoneer/Facebank/Wally, y escala con Panamá (PagueloFacil) y tu residencia española (Ley 14/2013 → Stripe)."
+        "text": "Tu ventaja bancaria real (Banesco Panamá + Binance): pagas Shopify, Meta Ads y proveedores con tu tarjeta Banesco Panamá (cero rechazos), cobras con PagueloFacil → Banesco Panamá, Binance Pay (USDT) y PayPal Business, y evitas Mercury/Relay/Wise mientras residas en Venezuela."
       }
     ],
     "fases": [
@@ -2164,8 +2164,8 @@ export const EMPRESAS: Empresa[] = [
           },
           {
             "id": "ecom2",
-            "text": "Activar proveedores con bodega USA (CJ Dropshipping US / Zendrop / AutoDS) y cobros desde Venezuela",
-            "notes": "Cero Dropi: conectar Shopify USD con PayPal Business (acepta tarjetas sin cuenta PayPal), Binance Pay USDT y billeteras de retiro (Payoneer/Facebank/Binance P2P).",
+            "text": "Conectar circuito financiero Banesco Panamá + Binance + PagueloFacil + PayPal y bodegas USA (CJ/Zendrop)",
+            "notes": "Pagar Shopify y Meta Ads con tarjeta Banesco Panamá; activar PagueloFacil (retiro $1 a Banesco Panamá), Binance Pay (USDT) y PayPal Business (usar saldo PayPal directo para pagar CJ/Zendrop sin perder en retiros).",
             "urgent": true,
             "hoy": true,
             "completed": false,
@@ -2188,7 +2188,7 @@ export const EMPRESAS: Empresa[] = [
           {
             "id": "ecom4",
             "text": "Configurar Bot WhatsApp Concierge: cierre asistido, recuperación de carritos (<10 min) y upsell",
-            "notes": "En clientes de Panamá, El Salvador y EE.UU. hispano, responder dudas y rescatar carritos por WhatsApp sube la conversión +25% y permite cerrar pagos por link/USDT.",
+            "notes": "En clientes de Panamá, El Salvador y EE.UU. hispano, responder dudas y rescatar carritos por WhatsApp sube la conversión +25% y permite cerrar pagos por link PagueloFacil o Binance Pay USDT.",
             "completed": false,
             "guide": "ecom-g3",
             "empresaId": "ecom",
@@ -2198,7 +2198,7 @@ export const EMPRESAS: Empresa[] = [
           {
             "id": "ecom5",
             "text": "Empaquetar oferta relámpago de Automatización IA ($300–$800) y guion del Kit IA Comercial ($29–$49)",
-            "notes": "Cash inmediato (margen 90%) cobrado por PayPal/USDT/Zinli para fondear tus primeros testeos de Ads sin tocar ahorros personales.",
+            "notes": "Cash inmediato (margen 90%) cobrado directo a tu Banesco Panamá o Binance (USDT) para fondear tus primeros testeos de Ads sin tocar ahorros personales.",
             "completed": false,
             "guide": "ecom-g5",
             "empresaId": "ecom",
@@ -2246,7 +2246,7 @@ export const EMPRESAS: Empresa[] = [
           },
           {
             "id": "ecom9",
-            "text": "Aplicar auditoría Kill/Scale a las 72h y ejecutar primer retiro neto (Regla 50/30/20)",
+            "text": "Aplicar auditoría Kill/Scale a las 72h y ejecutar primer reparto 50/30/20 (Banesco Panamá / Binance)",
             "notes": "Matar anuncios con gasto = 1x PVP sin venta o CTR < 1.2%; escalar +25% cada 48h los ganadores con ROAS ≥ 2.5x. (Opcional: testear creativos en VE con Dropanas sin gastar USD).",
             "completed": false,
             "guide": "ecom-g4",
@@ -2264,7 +2264,7 @@ export const EMPRESAS: Empresa[] = [
           {
             "id": "ecom10",
             "text": "Expandir producto(s) ganador(es) a Colombia (Prepago USD + WhatsApp asistido / 3PL directo)",
-            "notes": "Sin Dropi: cobrar por adelantado vía PayPal (tarjetas) + Binance Pay USDT con envío express, o conectar bodega mayorista/3PL directo en Bogotá/Medellín al validar volumen.",
+            "notes": "Sin Dropi: cobrar por adelantado vía PagueloFacil/PayPal (tarjetas) + Binance Pay USDT con envío express, o conectar bodega mayorista/3PL directo en Bogotá/Medellín al validar volumen.",
             "completed": false,
             "guide": "ecom-g2",
             "empresaId": "ecom",
@@ -2284,7 +2284,7 @@ export const EMPRESAS: Empresa[] = [
           {
             "id": "ecom12",
             "text": "Cerrar 1er–2do cliente de Automatización IA para comercios ($300–$800 c/u)",
-            "notes": "Usar tu propia tienda y Bot WhatsApp Concierge como caso de estudio en vivo; destinar 70% de este ingreso a escalar Ads ganadores.",
+            "notes": "Usar tu propia tienda y Bot WhatsApp Concierge como caso de estudio en vivo; cobrar en Banesco Panamá o Binance y destinar 70% a escalar Ads ganadores.",
             "completed": false,
             "guide": "ecom-g5",
             "empresaId": "ecom",
@@ -2294,7 +2294,7 @@ export const EMPRESAS: Empresa[] = [
           {
             "id": "ecom16",
             "text": "Estabilizar $1,500–$2,000/mes netos combinados y activar reparto semanal 50/30/20",
-            "notes": "Hito de independencia financiera base: cubrir tus gastos mensuales con el 30% y acumular fondo para banca Panamá / Viaje a Madrid en junio.",
+            "notes": "Hito de independencia financiera base: bajar tu 30% por Binance P2P solo al usarlo, y acumular 50% Ads + 20% reserva Madrid en Banesco Panamá / USDT.",
             "completed": false,
             "guide": "ecom-g4",
             "empresaId": "ecom",
@@ -2305,13 +2305,13 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "id": "ecom-f4",
-        "title": "Ola 3 · Abr–Jun: Banca Panamá/España (Stripe) + Escala USA ($5K/mes)",
+        "title": "Ola 3 · Abr–Jun: Escala Pasarelas (Tilopay/Stripe ES) + Marca Propia ($5K/mes)",
         "period": "Abr 1 – Jun 30",
         "tasks": [
           {
             "id": "ecom13",
-            "text": "Activar pasarela de tarjetas sin bloqueos: vía Panamá (PagueloFacil) y preparar Stripe España (Ley 14/2013)",
-            "notes": "Evitar Mercury/Relay/Wise mientras residas en VE. Usar Panamá (banco panameño + PagueloFacil) en Q2 y desbloquear Stripe Europa + Shopify Payments con tu residencia en Madrid (Jun).",
+            "text": "Ampliar límites en Panamá (PagueloFacil/Tilopay a Banesco Panamá) y activar Stripe España (Ley 14/2013)",
+            "notes": "PagueloFacil persona natural inicia en $500/mes; al superar volumen ampliar límite o conectar Tilopay en Panamá, y en junio activar Stripe Europa + Shopify Payments con tu residencia española.",
             "completed": false,
             "guide": "ecom-g2",
             "empresaId": "ecom",
@@ -2391,30 +2391,30 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "id": "ecom-g2",
-        "title": "Operación 5 Mercados desde Venezuela SIN Dropi ni Bancos Bloqueados",
+        "title": "Circuito Real Banesco Panamá + Binance para 5 Mercados (Sin Dropi)",
         "steps": [
           {
             "num": 1,
-            "text": "POR QUÉ CERO DROPI Y CERO MERCURY: Dropi bloquea/complica la operación y retiro desde Venezuela sin cuentas bancarias locales; y bancos fintech como Mercury, Relay y Wise rechazan actualmente a residentes en Venezuela (incluso con LLC). Operamos solo con infraestructura 100% real y accesible desde Venezuela."
+            "text": "TU STACK BANCARIO ACTIVO (CERO BLOQUEOS): Ya tienes Banesco Panamá y Binance. Con tu tarjeta Visa/Mastercard de Banesco Panamá pagas Shopify, Meta Ads, TikTok Ads y proveedores USA sin rechazos de tarjetas virtuales. Evitamos Dropi y Mercury/Relay/Wise (restringidos para residentes VE)."
           },
           {
             "num": 2,
-            "text": "OLA 1 — 3 MERCADOS DOLARIZADOS (Ene 11 – Feb 7: EE.UU. Hispano · Panamá · El Salvador): Vendes en modelo PREPAGO USD (cobras ANTES de despachar, 0% pérdidas por devoluciones COD). Proveedores con bodega en EE.UU.: CJ Dropshipping US Warehouse, Zendrop US o AutoDS US (entrega 2–5 días en EE.UU. sin arancel chino, y 5–9 días vía courier/casillero Miami a Panamá y El Salvador)."
+            "text": "3 CANALES DE COBRO EN TU TIENDA SHOPIFY USD: (A) PagueloFacil Panamá (sin mensualidad, acepta Visa/Mastercard locales e internacionales + Nequi/Clave/Yappy/Cripto, retiras directo a tu Banesco Panamá por $1 + ITBMS; persona natural arranca en $500/mes y luego amplías límite o sumas Tilopay); (B) Binance Pay (USDT) con 0% contracargos, ideal para El Salvador, Panamá, Colombia y Paraguay; (C) PayPal Business para tarjetas/PayPal en EE.UU. — truco CFO: usas el saldo PayPal directamente para pagar a CJ Dropshipping / Zendrop sin perder dinero en retiros."
           },
           {
             "num": 3,
-            "text": "VENTAJA SECRETA EN EE.UU. + PANAMÁ/EL SALVADOR: En EE.UU. ataca primero al público hispano (FL, TX, CA, NY): pagan tickets de $49–$89 con CPMs 30–40% menores que el anglo. En Panamá y El Salvador la gente compra habitualmente en tiendas USD y usa casilleros en Miami o envío express directo."
+            "text": "OLA 1 — 3 MERCADOS DOLARIZADOS (Ene 11 – Feb 7: EE.UU. Hispano · Panamá · El Salvador): Modelo PREPAGO USD (cobras ANTES de despachar, 0% pérdidas por devoluciones COD). Proveedores con bodega en EE.UU.: CJ Dropshipping US Warehouse, Zendrop US o AutoDS US (entrega 2–5 días en EE.UU. y 5–9 días vía envío express/casillero Miami a Panamá y El Salvador). En EE.UU. ataca primero al público hispano (FL, TX, CA, NY): CPMs 30–40% menores con tickets de $49–$89."
           },
           {
             "num": 4,
-            "text": "OLA 2 — EXPANSIÓN COLOMBIA + PARAGUAY (Feb 8 – Mar 31): Clona tus 1–2 ganadores validados en CO y PY usando tu mismo checkout prepago USD (PayPal con tarjetas + Binance Pay USDT + cierre por WhatsApp). Solo cuando un producto vende >10 unidades/día en un país negocias un 3PL/bodega directa local (ej. bodega aliada en Bogotá/Panamá) sin depender de Dropi."
+            "text": "OLA 2 — COLOMBIA + PARAGUAY (Feb 8 – Mar 31): Clona tus ganadores validados de Ola 1 con el mismo checkout prepago USD (PagueloFacil/PayPal tarjetas + Binance Pay USDT + cierre por WhatsApp Concierge). Solo al superar 10 pedidos/día en un país negocias bodega/3PL directo local sin depender de Dropi."
           },
           {
             "num": 5,
-            "text": "RIELES DE COBRO REALES DESDE VENEZUELA (Y ESCALA EN JUNIO): (1) HOY: Shopify en USD + PayPal Business (permite pago con tarjeta Visa/Mastercard sin cuenta PayPal) + Binance Pay (USDT) + Zelle manual (si tienes aliado/cuenta USA). Retiros vía Payoneer / Facebank / Binance P2P y tarjetas USD (Wally/Zinli/Meru) para Ads. (2) OPCIONAL LAB LOCAL: Dropanas (hub venezolano en Boleíta) si quieres probar creativos en VE sin gastar USD. (3) ESCALA Q2–Q3: Panamá (PagueloFacil + banca panameña) y tu residencia española por Ley 14/2013 (Madrid Jun) → desbloqueas Stripe Europa + Shopify Payments 100% legal."
+            "text": "OLA 3 — ESCALA SIN TECHO (Abr – Jun): Amplías límites en Panamá (PagueloFacil/Tilopay hacia Banesco Panamá) y, con tu Viaje Exploratorio a Madrid (15–24 Jun · Ley 14/2013), activas Stripe Europa + Shopify Payments 100% legal para escalar EE.UU. y Europa a $5,000+/mes. (Opcional lab en VE sin gastar USD: Dropanas)."
           }
         ],
-        "note": "Cobrar por adelantado en mercados dolarizados elimina el riesgo de devoluciones COD y convierte E-Commerce & IA en una máquina de caja limpia desde el día 1."
+        "note": "Con Banesco Panamá + Binance + PayPal pagando directo al proveedor, tu circuito financiero tiene fuga mínima de comisiones desde el día 1."
       },
       {
         "id": "ecom-g3",
@@ -2434,14 +2434,14 @@ export const EMPRESAS: Empresa[] = [
           },
           {
             "num": 4,
-            "text": "WHATSAPP CONCIERGE (<10 MINUTOS): Instala botón de WhatsApp + recuperación automática de carritos abandonados. Mensaje clave: 'Hola [Nombre], vi que dejaste tu [Producto] en el carrito. Si necesitas ayuda para pagar con tarjeta, PayPal o USDT (o envío a tu casillero de Miami), te atiendo directo aquí y te activo 10% extra hoy'."
+            "text": "WHATSAPP CONCIERGE (<10 MINUTOS): Instala botón de WhatsApp + recuperación automática de carritos abandonados. Mensaje clave: 'Hola [Nombre], vi que dejaste tu [Producto] en el carrito. Si prefieres pagar por enlace de tarjeta (PagueloFacil), PayPal o Binance USDT (o envío a tu casillero de Miami), te atiendo directo aquí y te activo 10% extra hoy'."
           },
           {
             "num": 5,
-            "text": "CONFIRMACIÓN Y TRACKING PROACTIVO: Envía el número de tracking automático por WhatsApp/email al despachar desde bodega USA; reduce disputas en PayPal a <0.5% y protege tu pasarela de pago."
+            "text": "CONFIRMACIÓN Y TRACKING PROACTIVO: Envía el número de tracking automático por WhatsApp/email al despachar desde bodega USA; reduce disputas/contracargos a <0.5% y protege tus cuentas de PagueloFacil y PayPal."
           }
         ],
-        "note": "En modelo prepago, un tracking rápido (2–5 días) y atención rápida por WhatsApp protegen tu cuenta de PayPal y multiplican la recompra."
+        "note": "En modelo prepago, un tracking rápido (2–5 días) y atención rápida por WhatsApp protegen tus pasarelas y multiplican la recompra."
       },
       {
         "id": "ecom-g4",
@@ -2449,11 +2449,11 @@ export const EMPRESAS: Empresa[] = [
         "steps": [
           {
             "num": 1,
-            "text": "ECONOMÍA UNITARIA PREPAGO (EJEMPLO PRODUCTO $55 PVP): Costo producto + envío desde bodega USA ($15 = 27%) | CPA publicidad objetivo = $13–$15 (24%–27%) | Comisión pasarela PayPal/Shopify (~$4 = 7%) | Utilidad neta real = $21–$23 por pedido (38% bruto / 30%–35% neto tras soporte). Con solo 3–4 pedidos/día = ~$2,100/mes netos."
+            "text": "ECONOMÍA UNITARIA PREPAGO (EJEMPLO PRODUCTO $55 PVP): Costo producto + envío desde bodega USA ($15 = 27%) | CPA publicidad objetivo = $13–$15 (24%–27%) | Comisión pasarela PagueloFacil/PayPal (~$3–$4 = 6%–7%) | Utilidad neta real = $21–$23 por pedido (30%–35% neto). Con solo 3–4 pedidos/día = ~$2,100/mes netos."
           },
           {
             "num": 2,
-            "text": "PRESUPUESTO DE TESTEO SEGURO: Asigna $35–$45 totales por producto (3 días a $12–$15/día en ABO con 3–5 creativos). Nunca arriesgues más del 15% de tu caja en un solo test."
+            "text": "PRESUPUESTO DE TESTEO SEGURO: Asigna $35–$45 totales por producto (3 días a $12–$15/día en ABO con 3–5 creativos) cargados a tu tarjeta Banesco Panamá. Nunca arriesgues más del 15% de tu caja en un solo test."
           },
           {
             "num": 3,
@@ -2465,10 +2465,10 @@ export const EMPRESAS: Empresa[] = [
           },
           {
             "num": 5,
-            "text": "TESORERÍA 50 / 30 / 20 (INDEPENDENCIA + HOLDING): Cada viernes que consolides utilidad neta real (ya descontados Ads, proveedor y comisiones), divide automáticamente: 50% Fondo Crecimiento (Ads + inventario 3PL + banca Panamá/España), 30% Sueldo / Independencia Financiera de Geraldo, 20% Reserva Holding AUREA (Madrid Jun & Dic + capital semilla otras empresas)."
+            "text": "TESORERÍA 50 / 30 / 20 EN TUS CUENTAS REALES: Cada viernes divide tu utilidad neta real así: 50% Fondo Crecimiento en Banesco Panamá (para Meta Ads, Shopify y escala), 30% Sueldo / Independencia de Geraldo (lo bajas a Bs vía Binance P2P o Wally → Banesco VE solo al usarlo), 20% Reserva Holding AUREA intocable en Banesco Panamá USD / Binance USDT (Madrid Jun & Dic)."
           }
         ],
-        "note": "En prepago USD necesitas menos pedidos diarios que en COD (3–4/día vs 8–10/día) para lograr $2,000/mes netos porque no pierdes dinero en fletes devueltos."
+        "note": "Nunca mezcles el 50% de Ads con tu 30% de gasto personal: Banesco Panamá opera el negocio y Binance P2P entrega tu sueldo limpio cada semana."
       },
       {
         "id": "ecom-g5",
