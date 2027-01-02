@@ -95,6 +95,12 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "text": "La propuesta personalizada cierra 4x mejor que el deck generico."
+      },
+      {
+        "text": "Potenciador IA (#31 GEO + #34 Radar): añade Visibilidad en respuestas de IA (ChatGPT/Gemini/Perplexity) y reporte semanal de competencia España–Latam dentro de tus retainers para justificar tickets de EUR 2K–5K/mes."
+      },
+      {
+        "text": "Potenciador IA (#37 Marca CEO + #15/#17): ofrece ghostwriting directivo (1 entrevista de 30 min/mes → LinkedIn con voz real del CEO) y usa prospección personalizada + propuestas en 1 hora para multiplicar cierres."
       }
     ],
     "fases": [
@@ -452,6 +458,12 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "text": "Para WhatsApp +34: Zadarma con pasaporte venezolano."
+      },
+      {
+        "text": "Potenciador IA (#73 Anuncios de pisos): ofrece gratis amueblado virtual (aclarando que es simulado) y textos optimizados con IA como imán para captar tus primeros propietarios en Madrid."
+      },
+      {
+        "text": "Potenciador IA (#12/#78 Bot 24/7): automatiza la respuesta inmediata por WhatsApp a leads de Idealista y consultas de inquilinos para eliminar el desfase horario Venezuela–Madrid."
       }
     ],
     "fases": [
@@ -857,6 +869,9 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "text": "La cata guiada es el mejor lead magnet B2B."
+      },
+      {
+        "text": "Potenciador IA (#30/#51 + #71 Horeca): produce fotos y videos de lujo sin rodaje para La Caja GLACE y usa herramientas IA para restaurantes (carta multilingüe/reseñas) como puerta de entrada B2B en el Barrio de Salamanca."
       }
     ],
     "fases": [
@@ -1184,6 +1199,9 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "text": "Sin emocion no hay viralidad."
+      },
+      {
+        "text": "Potenciador IA (#54 Libro de vida familiar — diáspora): línea futura de alto margen ($120–$250 en print-on-demand) entrevistando a padres/abuelos y restaurando fotos con IA para familias latinoamericanas en EE.UU. y España."
       }
     ],
     "fases": [
@@ -1511,6 +1529,9 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "text": "20 socios x 2000 EUR = 40,000 EUR. Sin deuda, sin inversores."
+      },
+      {
+        "text": "Potenciador IA (#61 Talleres de IA creativa): monetiza la comunidad online y en Madrid (Jun/Dic) con talleres prácticos de IA para equipos creativos y marcas meses antes de alquilar espacio físico."
       }
     ],
     "fases": [
@@ -1776,6 +1797,9 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "text": "Subir a YouTube no listado. Compartir solo con feedbackers de confianza."
+      },
+      {
+        "text": "Potenciador IA (#26/#28/#24 WO! Intelligence): convierte cada entrevista en 10 formatos (newsletter, hilo, clips, carrusel), dobla a inglés/español con IA y ofrece producción de podcasts corporativos B2B a marcas España–Latam."
       }
     ],
     "fases": [
@@ -2141,6 +2165,9 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "text": "Tu ventaja bancaria real (Banesco Panamá + Binance): pagas Shopify, Meta Ads y proveedores con tu tarjeta Banesco Panamá (cero rechazos), cobras con PagueloFacil → Banesco Panamá, Binance Pay (USDT) y PayPal Business, y evitas Mercury/Relay/Wise mientras residas en Venezuela."
+      },
+      {
+        "text": "Potenciadores IA de conversión y caja (#40 + #36 + #21/#30/#38): usa una landing por ángulo de anuncio (#36) y videos UGC sin rodaje (#21/#30) en tu tienda; y regala la Auditoría móvil de ventas perdidas en 5 min (#40) para cerrar Packs IA ($300–$800) + retención mensual en Email/WhatsApp (#18/#38)."
       }
     ],
     "fases": [
@@ -2418,15 +2445,15 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "id": "ecom-g3",
-        "title": "Método Creative-First + Landing Bundles + WhatsApp Concierge",
+        "title": "Método Creative-First + Landing por Anuncio (#36) + WhatsApp Concierge",
         "steps": [
           {
             "num": 1,
-            "text": "CREATIVE-FIRST (80% DEL RESULTADO): Antes de diseñar logos, produce 5 ángulos creativos de 25–35 segundos por producto: (1) Dolor directo en 3s, (2) Antes vs. Después visual, (3) Unboxing UGC estilo celular, (4) Comparativa contra alternativa cara, (5) Prueba social + garantía 30 días + envío rápido desde EE.UU."
+            "text": "ESTUDIO UGC & VÍDEOS SIN RODAJE (#21 / #30 / #32): Antes de diseñar logos, produce con IA 5 ángulos creativos de 25–35s por producto (dolor en 3s, antes/después, unboxing celular, comparativa, garantía 30 días) + fotos de catálogo y escenas de producto sin rodaje (#51) para testear ganchos más rápido que nadie."
           },
           {
             "num": 2,
-            "text": "ESTRUCTURA LANDING ONE-PRODUCT: Titular con beneficio tangible + GIF/video silencioso de demostración arriba del pliegue + 3 beneficios emocionales + sellos de confianza (Pago Seguro Tarjeta/PayPal/USDT · Envío Rastreado 2–5 días USA / Express Latam · Garantía 30 días) + reseñas con foto + FAQ."
+            "text": "UNA PÁGINA DE VENTA POR ANUNCIO (#36): No mandes todos los ángulos a una portada genérica. Duplica tu landing one-product y adapta el titular y GIF inicial al ángulo exacto de cada anuncio ganador (ej. ángulo dolor cervical vs. ángulo descanso profundo) + sellos (Tarjeta/PayPal/USDT · 2–5 días USA · Garantía 30 días)."
           },
           {
             "num": 3,
@@ -2434,14 +2461,14 @@ export const EMPRESAS: Empresa[] = [
           },
           {
             "num": 4,
-            "text": "WHATSAPP CONCIERGE (<10 MINUTOS): Instala botón de WhatsApp + recuperación automática de carritos abandonados. Mensaje clave: 'Hola [Nombre], vi que dejaste tu [Producto] en el carrito. Si prefieres pagar por enlace de tarjeta (PagueloFacil), PayPal o Binance USDT (o envío a tu casillero de Miami), te atiendo directo aquí y te activo 10% extra hoy'."
+            "text": "WHATSAPP CONCIERGE (<10 MIN) + EMAIL RECOMPRA (#18 / #38): Instala botón de WhatsApp + recuperación automática de carritos y secuencias de email (bienvenida, carrito, recompra). Mensaje clave: 'Hola [Nombre], vi que dejaste tu [Producto] en el carrito. Si prefieres pagar por enlace de tarjeta (PagueloFacil), PayPal o Binance USDT (o envío a tu casillero de Miami), te atiendo directo aquí y te activo 10% extra hoy'."
           },
           {
             "num": 5,
-            "text": "CONFIRMACIÓN Y TRACKING PROACTIVO: Envía el número de tracking automático por WhatsApp/email al despachar desde bodega USA; reduce disputas/contracargos a <0.5% y protege tus cuentas de PagueloFacil y PayPal."
+            "text": "CONFIRMACIÓN, TRACKING Y ANÁLISIS DE DEVOLUCIONES (#60): Envía tracking automático por WhatsApp/email al despachar desde bodega USA y revisa cualquier duda/queja frecuente para pulir la ficha y reducir disputas a <0.5%."
           }
         ],
-        "note": "En modelo prepago, un tracking rápido (2–5 días) y atención rápida por WhatsApp protegen tus pasarelas y multiplican la recompra."
+        "note": "Combinar variantes UGC con IA (#21/#32), una landing por ángulo (#36) y WhatsApp + Email (#18/#38) sube el ROAS sin aumentar tu inversión en Meta Ads."
       },
       {
         "id": "ecom-g4",
@@ -2472,30 +2499,30 @@ export const EMPRESAS: Empresa[] = [
       },
       {
         "id": "ecom-g5",
-        "title": "Eje IA: Kit Comercial ($29–$49) + Automatización PYMEs ($300–$800)",
+        "title": "Eje IA: Auditoría Gancho (#40) + Kit ($29–$49) + Packs PYMEs ($300–$800)",
         "steps": [
           {
             "num": 1,
-            "text": "POR QUÉ COMBINAR DROPSHIPPING + IA: El dropshipping prepago te da escala diaria en 5 mercados; los activos y servicios de IA te dan margen del 90% y cash inmediato desde enero para fondear publicidad sin tocar tus ahorros."
+            "text": "CABALLO DE TROYA PARA CERRAR EN 48H — AUDITORÍA DE VENTAS PERDIDAS (#40): Entra desde el móvil a la tienda o Instagram de un comercio en Venezuela, Panamá, Colombia o Miami, simula comprar y graba un video de 5 minutos señalando 3 fugas exactas donde pierde ventas. Regálalo (o véndelo en $97 descontables) para cerrar tu paquete de $300–$800 sin fricción."
           },
           {
             "num": 2,
-            "text": "PRODUCTO DIGITAL — KIT IA COMERCIAL & E-COMMERCE ($29–$49): Empaqueta en PDF/Notion + video de 15 min: 50 prompts para anuncios UGC y landings, tu Calculadora CFO 3x en Google Sheets y los scripts de cierre WhatsApp Concierge. Súbelo a Hotmart y Whop con cobro automático en USD."
+            "text": "PRODUCTO DIGITAL — KIT IA COMERCIAL & E-COMMERCE ($29–$49): Empaqueta en PDF/Notion + video de 15 min: 50 prompts para anuncios UGC (#21/#32), fichas que venden (#52), tu Calculadora CFO 3x y scripts de WhatsApp Concierge (#18). Súbelo a Hotmart y Whop con cobro automático en USD."
           },
           {
             "num": 3,
-            "text": "SERVICIO HIGH-TICKET RÁPIDO — PACK AUTOMATIZACIÓN IA ($300–$800): Ofrece a tiendas online, clínicas estéticas y comercios en Venezuela, Panamá, Colombia y Miami un paquete llave en mano en 5 días: Agente WhatsApp de ventas/soporte 24/7 + 10 videos/creativos comerciales hechos con IA. Cobro directo por PayPal, USDT, Zinli o transferencia."
+            "text": "SERVICIO HIGH-TICKET RÁPIDO — PACK AUTOMATIZACIÓN & CONTENIDO IA ($300–$800): Paquete llave en mano en 5 días para tiendas, clínicas estéticas y comercios: Bot WhatsApp de ventas/soporte (#18) + 10 creativos UGC / fotos de catálogo sin rodaje (#21/#30/#51) + fichas optimizadas (#52). Cobro directo a tu Banesco Panamá o Binance (USDT)."
           },
           {
             "num": 4,
-            "text": "EMBUDO DE VENTA EN 48 HORAS: Publica 2 demostraciones reales por semana en LinkedIn, Instagram y grupos de emprendedores mostrando el bot respondiendo y cerrando pedidos en vivo. CTA: 'Comenta BOT y te mando la demo'."
+            "text": "UPSELL RECURRENTE SIN ESFUERZO ($150–$300/MES): A los clientes que ya cerraste ofréceles mantenimiento mensual con secuencias de Email Marketing (#38), informes automáticos del lunes con ventas/caja (#4) y nuevas variantes de anuncios cada 15 días (#32)."
           },
           {
             "num": 5,
             "text": "SINERGIA CON EL HOLDING: 1 solo cliente de Automatización IA ($500) financia 10–12 testeos de productos en EE.UU./Panamá/El Salvador. Así construyes un flywheel 100% autofinanciado desde el 11 de enero."
           }
         ],
-        "note": "Cada sistema IA que construyes para tu propia tienda se empaqueta y se vende como producto digital o servicio high-ticket."
+        "note": "Cada sistema IA que construyes para tu propia tienda se convierte en demostración en vivo para vender auditorías (#40), packs ($300–$800) y recurrencia."
       }
     ]
   }

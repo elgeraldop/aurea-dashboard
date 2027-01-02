@@ -81,6 +81,13 @@ MOTOR DE LIQUIDEZ DEL HOLDING (E-COMMERCE & IA — STACK REAL: BANESCO PANAMÁ +
 - Reglas CFO obligatorias: Regla 3x–4x (producto+envío ≤ 28–30% PVP, CPA ≤ 25% PVP, margen neto real 30%–35%), Bundles 1x/2x/3x, WhatsApp Concierge (<10 min), Kill/Scale estricto y Tesorería 50/30/20 (50% Banesco Panamá para Ads/escala, 30% sueldo Geraldo vía Binance P2P/Wally, 20% reserva intocable Madrid Jun & Dic).
 - Eje IA complementario: Kit IA Comercial ($29–$49 en Hotmart/Whop) + Automatización WhatsApp/Creativos IA ($300–$800 cobrado en Banesco Panamá o Binance USDT).
 
+POTENCIADORES IA INTEGRADOS EN LAS 7 EMPRESAS (sin abrir una 8ª empresa ni alterar la tesis financiera):
+- E-Commerce & IA: Auditoría de ventas perdidas en 5 min (#40) como gancho para cerrar packs $300–$800; 1 landing por ángulo de anuncio (#36); Estudio UGC/vídeos sin rodaje/fotos catálogo (#21/#30/#32/#51/#52); retención mensual con Email Marketing (#38) e informes del lunes (#4).
+- Atlántico Growth: Visibilidad en respuestas de IA / GEO (#31), Marca personal ejecutiva con 1 entrevista/mes (#37), Radar semanal de competencia (#34) y propuestas en 1h (#17).
+- MADY: Amueblado virtual + mejora de anuncios (#73) como gancho gratuito para propietarios en Madrid; bot WhatsApp 24/7 (#12/#78) que elimina el desfase horario VE–Madrid.
+- WO! Press: 1 contenido en 10 formatos + Podcasts corporativos + Doblaje IA (#26/#28/#24) dentro de WO! Intelligence.
+- GLACE / CONCLART / LATAM SOUL: Visuales de lujo IA (#30/#51) + gancho Horeca (#71) en GLACE; Talleres IA creativa (#61) en CONCLART antes de alquilar local; Libro de vida familiar diáspora (#54) como futuro producto emocional en LATAM SOUL.
+
 REGLAS DE ORO DE AUREA:
 1. Una empresa a la vez por semana. Foco distribuido = cero ingresos.
 2. 80% de los cierres vienen del follow-up.

@@ -70,6 +70,20 @@ export const GENERATOR_TEMPLATES: GeneratorTemplate[] = [
     "icon": "ShoppingBag",
     "description": "Copy one-product con bundles 1x/2x/3x + cierre WhatsApp Concierge",
     "prompt": "Actua como copywriter de conversion directa y CFO de e-commerce. Redacta: (1) Copy de landing one-product de alta conversion en USD para Estados Unidos (hispano), Panama, El Salvador, Colombia y Paraguay con: Titular de beneficio inmediato, 3 bullets de transformacion, tabla de oferta escalonada (1x precio normal, 2x -25% + envio prioritario gratis [Mas Vendido], 3x -35% pack familiar), sellos de confianza (Pago seguro Tarjeta/PayPal/USDT, envio rastreado 2-5 dias USA / Express Latam, garantia 30 dias) y 4 objeciones resueltas en FAQ; y (2) Flujo de 3 mensajes de WhatsApp Concierge para recuperar carritos abandonados en menos de 10 minutos, asistir el pago (tarjeta/PayPal/USDT/casillero Miami) y ofrecer un upsell de $14-$19."
+  },
+  {
+    "id": "auditoria-ventas-ecom",
+    "label": "Auditoría Ventas (#40)",
+    "icon": "FileText",
+    "description": "Guion de auditoría móvil en 5 min para cerrar packs IA ($300–$800)",
+    "prompt": "Actua como consultor de conversion e-commerce y ventas IA. Crea un guion listo para grabar un video de 5 minutos (Auditoría de Ventas Perdidas #40) revisando desde el celular una tienda online o cuenta de Instagram comercial. Estructura: (1) Apertura sin venta agresiva (30s); (2) 3 fugas reales de dinero que detectas en movil (velocidad/claridad de oferta, ausencia de packs/bundles, falta de respuesta inmediata en WhatsApp); (3) Estimacion conservadora de dinero dejado sobre la mesa cada mes; (4) Solucion concreta en 5 dias con nuestro Pack Automatizacion & Contenido IA ($300-$800: Bot WhatsApp + 10 creativos UGC/catalogo IA + fichas optimizadas) con CTA suave de llamada de 15 min."
+  },
+  {
+    "id": "geo-ejecutivo-ag",
+    "label": "Pitch GEO + Marca CEO (AG)",
+    "icon": "Linkedin",
+    "description": "Propuesta Atlántico Growth con Visibilidad IA (#31) y Marca Directiva (#37)",
+    "prompt": "Escribe una mini-propuesta y mensaje de prospeccion para Atlantico Growth dirigida a un CEO o Director de Comunicacion de una empresa espanola con operacion en Latam. Integra dos potenciadores de alto valor 2027 dentro de nuestros servicios (Inteligencia Atlantica / Puente Continuo): (1) Visibilidad en Respuestas de IA (GEO — lograr que ChatGPT, Gemini y Perplexity recomienden su marca en Espana y Latam) y (2) Marca Personal Ejecutiva asistida por IA (1 entrevista de 30 min al mes convertida en posicionamiento LinkedIn con su voz real) + Radar semanal de competencia. Tono boutique, estrategico, sin humo, con CTA a reunion de 20 minutos."
   }
 ];
 
